@@ -22,7 +22,18 @@
 | `package_full.py` | **完整包打包**（发版唯一通道）：前置自动跑 `verify_feature.py` → 按排除规则收集 → 密钥消毒（递归键名匹配）→ 包内复核，产出 `<输出目录>/MaaEOV-<版本>-full-package.zip`（默认 `dist/`，本机由 `build.local.json` 指向运行目录）。发布流程见 `docs/release.md` | 每次发版 |
 | `build_resource_zip.py` | **资源 OTA 包**：`interface.json` + `resource/` + `agent/`，构建后做 `LEAK_MARKERS` 程序文件泄漏阻断，产出 `dist/MaaEOV-<版本>-resource-win-x64.zip`。`.github/workflows/release_resource.yml` 手动触发时也用它（2026-11-24 起，替代 pack_resource.py） | 发版需增量更新时 |
 | `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本，输出目录支持 `--out DIR` / `MFA_OUT` | 升级 GUI 宿主时（产出物不入库） |
+| `build_agent.py` | **agent 冻结**：PyInstaller onefile 产出 `maaeov-agent.exe`（约 50 MB），`--install` 复制到 `agent/`。构建前会把 `<env>/Library/bin`、`<env>/DLLs` 前置到 PATH——否则 conda 的 `ffi-8.dll` 找不到，exe 一启动就 `ImportError: _ctypes`（实测坑） | 改完 agent 代码、发版前 |
 | `build_common.py` | 构建脚本共用的输出目录解析（**不单独运行**）：`--out` > `MAAEOV_OUT` > 项目根 `build.local.json` > 默认 `dist/` | 被 `package_full.py` / `build_resource_zip.py` 导入 |
+
+**agent 入口形态**（2026-11-27）：`interface.json` 的 `child_exec` 已从
+`{PROJECT_DIR}/python/python.exe` 换成 `{PROJECT_DIR}/agent/maaeov-agent.exe`，
+`child_args` 为空。因此：
+
+- 改完 `agent/*.py` 必须重跑 `python scripts/build_agent.py --install`，否则包里还是旧逻辑
+  （`package_full.py` 会对比 mtime 并警告）；
+- 完整包不再包含 `python/`（省 152 MB 源体积），该目录只剩开发期用途
+  （`scripts/run_tasks.py` 起 agent 做逐任务回归）；
+- 资源 OTA 包必须带上这个 exe（全量更新会先删用户 `agent/`），体积因此从 22 MB 涨到约 71 MB。
 
 **关于输出目录**（2026-11-27）：两个打包脚本的产物不再固定落在 `dist/`。优先级为
 `--out DIR` → 环境变量 `MAAEOV_OUT` → 项目根 `build.local.json` 的 `{"out": "..."}` →

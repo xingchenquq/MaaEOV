@@ -20,8 +20,9 @@ import os
 import time
 
 import imaging  # agent/ 为平铺模块（无 __init__.py），直接绝对导入
+from paths import program_root
 
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_ROOT = program_root()
 EVIDENCE_DIR = os.path.join(_ROOT, "debug", "evidence")
 
 #: 关闭级别阈值：off 全关；fail 只存失败；all 全存

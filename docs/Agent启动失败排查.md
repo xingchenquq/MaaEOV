@@ -10,7 +10,7 @@
 
 ## 1. 机制（官方文档依据）
 
-- Agent 是 **MaaFramework 依据 `interface.json` 的 `agent` 块**（`child_exec` / `child_args`）拉起的独立 Python 子进程，框架自动生成 `socket_id` 并作为参数传给 `agent/main.py`；`agent/main.py` 调用 `AgentServer.start_up(socket_id)` 回连主机（[MaaFramework 官方 QuickStart](https://maafw.com/en/docs/1.1-QuickStarted)、[docs.rs `AgentServer`](https://docs.rs/maa-framework/latest/maa_framework/agent_server/struct.AgentServer.html)）。
+- Agent 是 **MaaFramework 依据 `interface.json` 的 `agent` 块**（`child_exec` / `child_args`）拉起的独立子进程。2026-11-27 起入口是冻结的 `agent\maaeov-agent.exe`（自带解释器，不再依赖 `python\`；入口源码仍是 `agent/main.py`），框架自动生成 `socket_id` 并作为参数传给该子进程，子进程调用 `AgentServer.start_up(socket_id)` 回连主机（[MaaFramework 官方 QuickStart](https://maafw.com/en/docs/1.1-QuickStarted)、[docs.rs `AgentServer`](https://docs.rs/maa-framework/latest/maa_framework/agent_server/struct.AgentServer.html)）。
 - 启动链：`spawn(child, socket_id)` → 导入依赖 → `AgentServer.start_up(socket_id)` → `join()`（[DeepWiki M9A `3.4-agent-system`](https://deepwiki.com/MAA1999/M9A/3.4-agent-system)）。任一步在 `start_up` 之前异常退出，主机侧就会 `failed to send_and_recv`。
 - 子进程（Python）的 stdout/stderr 进的是 **MFA 主机日志**，**不在 `maafw.log`**。
 
@@ -42,12 +42,13 @@
 在测试机软件目录下：
 
 ```bat
-rem 手动跑 agent，观察是 hang 还是立刻报错
-python\python.exe agent\main.py
+rem 手动跑 agent，观察是 hang 还是立刻报错（冻结形态）
+agent\maaeov-agent.exe
+rem 源码形态（开发目录下）：python agent\main.py
 ```
 
 - **卡住不动（hang）** = 健康，只是在等 MFA 连它 → 问题在 MFA 主机侧或残留进程。
-- **立刻 traceback** = 缺模块 / `maa` 损坏 / `python.exe` 不对 → 按报错修（通常需回到「重解压完整包」）。
+- **立刻 traceback** = 缺模块 / `maa` 损坏 / exe 被安全软件隔离或解压不完整 → 按报错修（通常需回到「重解压完整包」）。
 - 同时查看 **MFA 自身日志** 拿 Python 真实报错（agent 的 stderr 不进 `maafw.log`）。
 
 ## 5. 解决方法（按优先级）

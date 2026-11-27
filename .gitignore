@@ -18,6 +18,8 @@
 
 # Agent 运行时二进制
 /MaaAgentBinary/
+# agent 冻结产物（scripts/build_agent.py 生成，*.exe 已在上方忽略）
+/build-agent/
 
 # GUI 运行时附属文件
 /SukiUI.xml

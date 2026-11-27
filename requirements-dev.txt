@@ -8,6 +8,10 @@
 #   conda create -n maaeov python=3.12 pip -y
 #   conda run -n maaeov python -m pip install -r requirements-dev.txt
 #
+# pyinstaller 用于把 agent 冻结成 agent/maaeov-agent.exe（scripts/build_agent.py）。
+# 冻结产物自带解释器与 maa DLL，运行期因此不再需要 python\ 目录。
+#
 # 说明：cv2 / Pillow 不是必需项，agent\imaging.py 在缺失时回退到内置 PNG 编码器。
 numpy==2.5.2
 maafw==5.12.3
+pyinstaller==6.22.2

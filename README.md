@@ -135,15 +135,15 @@
 >
 >现象：GUI 依次提示「正在启动 Agent → 连接重试 (2/3) → (3/3) → Agent启动失败 → 任务失败: 连接」。
 >
->本质：Agent 是 MaaFramework 依据 `interface.json` 的 `agent` 块拉起的独立 Python 子进程，通过框架自动生成的 `socket_id` 回连主机。日志里出现 `failed to send_and_recv`，代表**子进程虽被拉起、却没连上 socket 就已退出**——通常是自定义模块导入报错、`maa` 包损坏，或 `python/` 缺失/版本错配。注意：子进程崩溃信息只进 **MFA 主机日志**，**不会**写进 `maafw.log`，所以 `maafw.log` 里看不到 Python 报错是正常的。
+>本质：Agent 是 MaaFramework 依据 `interface.json` 的 `agent` 块拉起的独立子进程（2026-11-27 起为 `agent\maaeov-agent.exe`，自带解释器，不再依赖 `python\`），通过框架自动生成的 `socket_id` 回连主机。日志里出现 `failed to send_and_recv`，代表**子进程虽被拉起、却没连上 socket 就已退出**——通常是自定义模块导入报错、`maa` 包损坏，或 `agent\` 里的 exe 被杀软拦下。注意：子进程崩溃信息只进 **MFA 主机日志**，**不会**写进 `maafw.log`，所以 `maafw.log` 里看不到报错是正常的。
 >
 >解决（按优先级）：
->1. **重解压完整包覆盖**：重新解压 `MaaEOV-v<版本>-full-package.zip`，让 `agent/` + `python/` + `maa` 包 + MFA 同源同版本。
->2. **手动验证 agent**：在软件目录下执行 `python\python.exe agent\main.py`。
+>1. **重解压完整包覆盖**：重新解压 `MaaEOV-v<版本>-full-package.zip`，让 `agent/` 与 MFA 同源同版本。
+>2. **手动验证 agent**：在软件目录下执行 `agent\maaeov-agent.exe`。
 >   - 卡住不动（hang）= 健康，只是在等 MFA 连它；
->   - 立刻 traceback = 缺模块 / `maa` 损坏 / `python.exe` 不对，按报错修。
+>   - 立刻 traceback = 缺模块 / exe 未完整解压 / 被安全软件隔离，按报错修。
 >3. **更新走完整包**：目前仅发布完整包（GitHub Release），版本由完整包统一保证；不要手动把不同版本的 `resource/` 与 `agent/` 混装。
->4. 任务管理器里结束残留的 `python.exe` 再重试，避免旧 socket 占用。
+>4. 任务管理器里结束残留的 `maaeov-agent.exe` 再重试，避免旧 socket 占用。
 >5. 查看 **MFA 自身日志** 拿 Python 真实报错（agent 的 stderr 不进 `maafw.log`）。
 
 ## 参与贡献

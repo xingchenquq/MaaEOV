@@ -35,10 +35,8 @@
     }
   ],
   "agent": {
-    "child_exec": "{PROJECT_DIR}/python/python.exe",
-    "child_args": [
-      "{PROJECT_DIR}/agent/main.py"
-    ]
+    "child_exec": "{PROJECT_DIR}/agent/maaeov-agent.exe",
+    "child_args": []
   },
   "group": [
     {

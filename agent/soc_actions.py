@@ -49,6 +49,7 @@ from maa.pipeline import JRecognitionType, JOCR, JTemplateMatch
 import evidence
 from common import _parse_param, _screencap
 from mfalog import mfa_log, mfa_err, mfa_warn
+from paths import program_root
 
 _MODULE = "SoC"
 
@@ -111,7 +112,7 @@ def _adb_target():
     serial = os.environ.get("MAAEOV_ADB_SERIAL", "")
 
     if not path or not serial:
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        root = program_root()
         inst_dir = os.path.join(root, "config", "instances")
         candidates = [os.path.join(inst_dir, "default.json")]
         try:
@@ -162,7 +163,7 @@ def _load_priority(profile: str = ""):
         return _priority_cache[key]
     table = {}
     try:
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        root = program_root()
         path = os.path.join(root, _PRIORITY_REL)
         with open(path, encoding="utf-8") as f:
             data = json.loads(_strip_jsonc(f.read()))

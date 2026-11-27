@@ -30,10 +30,11 @@ from maa.custom_action import CustomAction
 from maa.context import Context
 
 from mfalog import mfa_log, mfa_err
+from paths import program_root
 
 _MODULE = "MyAction"
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = program_root()
 
 # 地图拖动后惯性收尾的额外等待（毫秒），与节点的 post_wait_freezes 叠加
 _SWIPE_SETTLE_MS = 1800

@@ -36,10 +36,12 @@ except Exception as exc:  # noqa: BLE001
     # Agent 由 MaaFramework 按 interface.json 的 agent 块拉起，崩溃信息只进
     # MFA 主机日志（不写 maafw.log）。这里打印显式错误，方便在主机日志里
     # 直接定位「Agent启动失败 / 连接失败」的根因。
+    _howto = ("agent\\maaeov-agent.exe" if getattr(sys, "frozen", False)
+              else "python agent\\main.py")
     sys.stderr.write(
         "\n[MaaEOV] Agent 启动失败：自定义模块导入错误 -> {!r}\n"
-        "排查：在软件目录执行 'python\\python.exe agent\\main.py' 手动运行，\n"
-        "确认 python/ 与 maa 包完整、且版本与资源一致。\n".format(exc)
+        "排查：在软件目录执行 '{}' 手动运行，\n"
+        "确认 agent/ 与 maa 包完整、且版本与资源一致。\n".format(exc, _howto)
     )
     raise
 

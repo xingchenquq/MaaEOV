@@ -21,7 +21,33 @@ if not SKIP_VERIFY:
         sys.exit('verify_feature.py 未通过（须 RESULT: ALL_OK 才允许打包）；确认无误可加 --skip-verify 跳过')
 
 # 版本号取自 interface.json，避免写死后与发布版本不一致
-VER = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))['version']
+IFACE = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))
+VER = IFACE['version']
+
+# ---- agent 入口形态：解释器(python/)、冻结 exe(agent/*.exe) ----
+# 冻结态下 python/ 不再需要（158 MB），且必须保证 exe 真的在 agent/ 里，
+# 否则打出来的包「界面能开、任务全废」。
+AGENT_CHILD = str((IFACE.get('agent') or {}).get('child_exec') or '')
+FROZEN = AGENT_CHILD.lower().endswith('.exe')
+
+
+def check_agent_exe():
+    if not FROZEN:
+        return
+    rel = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/')
+    fp = os.path.join(ROOT, *rel.split('/'))
+    if not os.path.isfile(fp):
+        sys.exit('agent exe 缺失：%s\n  先跑 python scripts\\build_agent.py --install 再打包' % fp)
+    newest = 0.0
+    for fn in os.listdir(os.path.join(ROOT, 'agent')):
+        p = os.path.join(ROOT, 'agent', fn)
+        if fn.endswith('.py') and os.path.isfile(p):
+            newest = max(newest, os.path.getmtime(p))
+    if newest > os.path.getmtime(fp):
+        print('⚠️  agent/*.py 比 exe 新：exe 可能是旧逻辑，建议重跑 scripts\\build_agent.py --install')
+
+
+check_agent_exe()
 # 资源名用 ASCII（与历史 Release 一致；中文会被 gh 吞掉）
 OUT = os.path.join(OUT_DIR, 'MaaEOV-%s-full-package.zip' % VER)
 print('输出目录: %s（来源：%s）' % (OUT_DIR, OUT_SRC))
@@ -32,7 +58,12 @@ if os.path.exists(OUT):
 # vendor/：MFA 源码独立副本（scripts/sync_mfa_src.sh 生成，1GB，含 obj/ 构建中间物），
 #          只是开发期参考，发行包不需要；且其中 Avalonia 生成物的路径会导致 zipfile 写入失败。
 SKIP_DIRS = {'.git', '.github', '.workbuddy', '.mimosa', 'temp', 'debug', 'docs', 'scripts',
-             'tests', '__pycache__', '.nicegui', 'backup', '.mfa_build', 'logs', 'dist', 'vendor'}
+             'tests', '__pycache__', '.nicegui', 'backup', '.mfa_build', 'logs', 'dist', 'vendor',
+             '.pytest_cache', '.ruff_cache'}
+if FROZEN:
+    # 冻结态：agent 跑的是 agent/*.exe 自带解释器，内嵌 python/ 纯属 158 MB 死重
+    SKIP_DIRS.add('python')
+    SKIP_DIRS.add('build-agent')
 # 排除文件（开发产物/打包脚本自身）
 SKIP_FILES = {'MaaEOV-resource.zip',
               'DependencySetup_依赖库安装_win.bat',

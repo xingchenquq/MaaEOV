@@ -12,6 +12,9 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+
+from paths import program_root
 
 #: 缺一不可的 agent 模块（main.py 自身不列，它正在运行）
 REQUIRED_AGENT_FILES = (
@@ -24,14 +27,21 @@ MANIFEST_REL = os.path.join("resource", "base", "pipeline", ".manifest.json")
 
 def check(root: str = None) -> dict:
     """返回 {'ok': bool, 'problems': [...], 'notes': [...], 'checked': int}。"""
-    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    explicit_root = root is not None
+    root = root or program_root()
     problems, notes, checked = [], [], 0
 
-    agent_dir = os.path.join(root, "agent")
-    for fn in REQUIRED_AGENT_FILES:
-        checked += 1
-        if not os.path.exists(os.path.join(agent_dir, fn)):
-            problems.append(f"缺少 agent/{fn}")
+    if getattr(sys, "frozen", False) and not explicit_root:
+        # 冻结态：agent 模块已打进 exe，磁盘上没有 .py，逐文件存在性检查恒为假警报。
+        # 该防的事故（agent/ 被 OTA 清空）在冻结态表现为 exe 都不存在，
+        # MFA 会直接报「Agent 启动失败」，不靠这里兜。pipeline 清单检查照旧。
+        notes.append("冻结态运行：跳过 agent/*.py 存在性检查（模块已打包进 exe）")
+    else:
+        agent_dir = os.path.join(root, "agent")
+        for fn in REQUIRED_AGENT_FILES:
+            checked += 1
+            if not os.path.exists(os.path.join(agent_dir, fn)):
+                problems.append(f"缺少 agent/{fn}")
 
     manifest_path = os.path.join(root, MANIFEST_REL)
     if not os.path.exists(manifest_path):

@@ -14,7 +14,16 @@ import os, sys, zipfile, json
 # 内容：根 interface.json + resource/ + agent/（排除字节码/缓存/运行期产物）。
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 本脚本在 <root>/scripts/ 下
-VER = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))['version']
+IFACE = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))
+VER = IFACE['version']
+
+# 冻结态护栏：interface.json 指向 agent/*.exe 时，包里必须真的带上这个 exe。
+# 资源包走的是「全量删除 + 复制」，漏掉 exe 等于把用户 agent/ 清空后什么都不放回去。
+AGENT_CHILD = str((IFACE.get('agent') or {}).get('child_exec') or '')
+if AGENT_CHILD.lower().endswith('.exe'):
+    _rel = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/')
+    if not os.path.isfile(os.path.join(ROOT, *_rel.split('/'))):
+        raise SystemExit('agent exe 缺失：%s\n  先跑 python scripts\\build_agent.py --install 再打包' % _rel)
 
 # 输出目录：--out > MAAEOV_OUT > build.local.json > 默认 <root>/dist（与完整包同目录）
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
@@ -105,24 +114,43 @@ print("DONE entries=%d size=%.2f MB" % (count, sz / 1024 / 1024))
 print("OUT=", OUT)
 
 # ---- 安全复核：绝不能含 MFA 程序文件，必须含 interface.json / resource/ / agent/ ----
-LEAK_MARKERS = ('runtimes/', 'libs/', 'plugins/', 'python/', '.exe', '.dll',
-               'MaaEOV.exe', 'MaaEOV.desktop', 'uiohook', 'MFAAvalonia', 'av_libglesv2')
+# 2026-11-27：agent 改为冻结 exe 后，agent 目录里的 .exe 是**必需项**，
+# 不能再用「含 .exe 即泄漏」一刀切——改为白名单放行 interface.json 声明的那个 exe。
+ALLOWED_EXE = ''
+if AGENT_CHILD.lower().endswith('.exe'):
+    ALLOWED_EXE = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/').lower()
+
+PROGRAM_MARKERS = ('runtimes/', 'libs/', 'plugins/', 'python/',
+                   'MaaEOV.exe', 'MaaEOV.desktop', 'uiohook', 'MFAAvalonia', 'av_libglesv2')
+
+
+def is_leak(name):
+    low = name.lower()
+    if ALLOWED_EXE and low == ALLOWED_EXE:
+        return False
+    if any(m.lower() in low for m in PROGRAM_MARKERS):
+        return True
+    return low.endswith('.exe') or low.endswith('.dll')
+
+
 with zipfile.ZipFile(OUT) as z:
     names = z.namelist()
-    leaks = [n for n in names if any(m.lower() in n.lower() for m in LEAK_MARKERS)]
+    lower_names = {n.lower(): n for n in names}
+    leaks = [n for n in names if is_leak(n)]
     has_iface = 'interface.json' in names
     has_resource = any(n.startswith('resource/') for n in names)
     has_agent = any(n.startswith('agent/') for n in names)
-    has_agent_main = 'agent/main.py' in names
+    has_entry = ('agent/main.py' in names) or bool(ALLOWED_EXE and ALLOWED_EXE in lower_names)
     has_manifest = MANIFEST_REL in names
-    print("  复核：leak=%s iface=%s resource=%s agent=%s agent_main=%s manifest=%s" %
+    print("  复核：leak=%s iface=%s resource=%s agent=%s entry=%s manifest=%s" %
           (leaks if leaks else '无', has_iface, has_resource, has_agent,
-           has_agent_main, has_manifest))
+           has_entry, has_manifest))
     if leaks:
         raise SystemExit("资源包泄漏了 MFA 程序文件，已中止上传：%s" % leaks)
     if not (has_iface and has_resource and has_agent):
         raise SystemExit("资源包缺少必含项（interface/resource/agent）")
-    if not has_agent_main:
-        raise SystemExit("资源包缺少 agent/main.py —— 全量更新会清空用户 agent/，程序将失效")
+    if not has_entry:
+        raise SystemExit("资源包缺少 agent 入口（agent/main.py 或 interface.json 声明的 exe）"
+                         " —— 全量更新会清空用户 agent/，程序将失效")
     if not has_manifest:
         raise SystemExit("资源包缺少 pipeline 清单（agent 启动自检与 verify 第 15 段依赖它）")
