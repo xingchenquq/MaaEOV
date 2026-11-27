@@ -23,6 +23,7 @@
 | `build_resource_zip.py` | **资源 OTA 包**：`interface.json` + `resource/` + `agent/`，构建后做 `LEAK_MARKERS` 程序文件泄漏阻断，产出 `dist/MaaEOV-<版本>-resource-win-x64.zip`。`.github/workflows/release_resource.yml` 手动触发时也用它（2026-11-24 起，替代 pack_resource.py） | 发版需增量更新时 |
 | `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本，输出目录支持 `--out DIR` / `MFA_OUT` | 升级 GUI 宿主时（产出物不入库） |
 | `build_agent.py` | **agent 冻结**：PyInstaller onefile 产出 `maaeov-agent.exe`（约 50 MB），`--install` 复制到 `agent/`。构建前会把 `<env>/Library/bin`、`<env>/DLLs` 前置到 PATH——否则 conda 的 `ffi-8.dll` 找不到，exe 一启动就 `ImportError: _ctypes`（实测坑） | 改完 agent 代码、发版前 |
+| `agent_mode.py` | **入口形态切换**：`--show` 看当前形态；`--python` 切解释器（平时，OTA 包 ~22 MB）；`--exe` 切冻结 exe（发版，OTA 包 ~71 MB）。只改 `interface.json` 的 `agent` 块，两个打包脚本据此自动适配 | 决定这次发哪种形态时 |
 | `build_common.py` | 构建脚本共用的输出目录解析（**不单独运行**）：`--out` > `MAAEOV_OUT` > 项目根 `build.local.json` > 默认 `dist/` | 被 `package_full.py` / `build_resource_zip.py` 导入 |
 
 **agent 入口形态**（2026-11-27）：`interface.json` 的 `child_exec` 已从

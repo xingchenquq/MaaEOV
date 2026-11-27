@@ -20,7 +20,10 @@ VER = IFACE['version']
 # 冻结态护栏：interface.json 指向 agent/*.exe 时，包里必须真的带上这个 exe。
 # 资源包走的是「全量删除 + 复制」，漏掉 exe 等于把用户 agent/ 清空后什么都不放回去。
 AGENT_CHILD = str((IFACE.get('agent') or {}).get('child_exec') or '')
-if AGENT_CHILD.lower().endswith('.exe'):
+# 注意：解释器形态的 python.exe 也以 .exe 结尾，冻结态用 basename 精确判断
+_AGENT_BASENAME = os.path.basename(AGENT_CHILD.replace('\\', '/')).lower()
+IS_FROZEN = _AGENT_BASENAME.endswith('.exe') and _AGENT_BASENAME != 'python.exe'
+if IS_FROZEN:
     _rel = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/')
     if not os.path.isfile(os.path.join(ROOT, *_rel.split('/'))):
         raise SystemExit('agent exe 缺失：%s\n  先跑 python scripts\\build_agent.py --install 再打包' % _rel)
@@ -73,6 +76,9 @@ def should_skip(rel):
     rel = rel.replace('\\', '/')
     if rel in EXCLUDE_FILES:
         return True
+    # 解释器形态下 agent/*.exe 是上一次冻结留下的死重（50 MB），不随包分发
+    if not IS_FROZEN and rel.startswith('agent/') and rel.lower().endswith('.exe'):
+        return True
     for d in EXCLUDE_DIRS:
         if rel == d or rel.startswith(d + '/'):
             return True
@@ -117,7 +123,7 @@ print("OUT=", OUT)
 # 2026-11-27：agent 改为冻结 exe 后，agent 目录里的 .exe 是**必需项**，
 # 不能再用「含 .exe 即泄漏」一刀切——改为白名单放行 interface.json 声明的那个 exe。
 ALLOWED_EXE = ''
-if AGENT_CHILD.lower().endswith('.exe'):
+if IS_FROZEN:
     ALLOWED_EXE = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/').lower()
 
 PROGRAM_MARKERS = ('runtimes/', 'libs/', 'plugins/', 'python/',

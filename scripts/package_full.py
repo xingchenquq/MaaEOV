@@ -28,11 +28,18 @@ VER = IFACE['version']
 # 冻结态下 python/ 不再需要（158 MB），且必须保证 exe 真的在 agent/ 里，
 # 否则打出来的包「界面能开、任务全废」。
 AGENT_CHILD = str((IFACE.get('agent') or {}).get('child_exec') or '')
-FROZEN = AGENT_CHILD.lower().endswith('.exe')
+# 注意：解释器形态的 python.exe 也以 .exe 结尾，不能只看后缀判断冻结态
+_AGENT_BASENAME = os.path.basename(AGENT_CHILD.replace('\\', '/')).lower()
+FROZEN = _AGENT_BASENAME.endswith('.exe') and _AGENT_BASENAME != 'python.exe'
 
 
 def check_agent_exe():
     if not FROZEN:
+        # 解释器形态：包里必须有 python/，否则用户侧 agent 起不来
+        if not os.path.isdir(os.path.join(ROOT, 'python')):
+            sys.exit('解释器形态需要 python/，但目录不存在：%s\n'
+                     '  从 D:\\自动化游戏\\MaaEOV\\python 复制回来，或改用 '
+                     'python scripts\\agent_mode.py --exe' % os.path.join(ROOT, 'python'))
         return
     rel = AGENT_CHILD.replace('{PROJECT_DIR}/', '').replace('\\', '/')
     fp = os.path.join(ROOT, *rel.split('/'))
@@ -59,11 +66,10 @@ if os.path.exists(OUT):
 #          只是开发期参考，发行包不需要；且其中 Avalonia 生成物的路径会导致 zipfile 写入失败。
 SKIP_DIRS = {'.git', '.github', '.workbuddy', '.mimosa', 'temp', 'debug', 'docs', 'scripts',
              'tests', '__pycache__', '.nicegui', 'backup', '.mfa_build', 'logs', 'dist', 'vendor',
-             '.pytest_cache', '.ruff_cache'}
+             '.pytest_cache', '.ruff_cache', 'build-agent'}
 if FROZEN:
-    # 冻结态：agent 跑的是 agent/*.exe 自带解释器，内嵌 python/ 纯属 158 MB 死重
+    # 冻结态：agent 跑的是 agent/*.exe 自带解释器，内嵌 python/ 纯属 152 MB 死重
     SKIP_DIRS.add('python')
-    SKIP_DIRS.add('build-agent')
 # 排除文件（开发产物/打包脚本自身）
 SKIP_FILES = {'MaaEOV-resource.zip',
               'DependencySetup_依赖库安装_win.bat',
@@ -79,6 +85,9 @@ def keep(rel):
     if parts[-1] in SKIP_FILES:
         return False
     if parts[-1].endswith('.bak'):
+        return False
+    # 解释器形态下 agent/*.exe 是上一次冻结留下的死重（50 MB），不随包分发
+    if not FROZEN and rel.startswith('agent/') and rel.lower().endswith('.exe'):
         return False
     # ---- 每台机器不同的运行期配置：不入发布包 ----
     # config/instances/*.json 与 maa_pi_config.json 内含本机模拟器路径 / 端口
