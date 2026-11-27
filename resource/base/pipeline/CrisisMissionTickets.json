@@ -110,7 +110,14 @@
             }
         },
         "next": [
-            "检测危机行动调令HUD"
+            "检测危机行动调令HUD",
+            // 2026-11-27 补兜底：HUD 的 OCR 若整段失配，MFA 会判该节点「识别失败」而不是
+            // 「没命中」，父节点 next 耗尽 → 整个任务 FAIL（16:07 实测：界面落在关卡详情页
+            // 时读不到数字，#CrisisMissionTickets 直接失败 17.7s）。
+            // 本文件原设计就写着「调令=0 / HUD 未命中 / 扫荡兜底 三处共用 CrisisMissionTicketsSkipped」，
+            // 但这里一直没接上，现补：跳过 + 返回主界面，判成功。
+            // 需要重扫的情况仍由 HUD 节点自身的 next（[JumpBack]_ReenterCrisisMission）处理。
+            "CrisisMissionTicketsSkipped"
         ]
     },
 
@@ -130,14 +137,22 @@
         "recognition": {
             "type": "OCR",
             "param": {
+                // 2026-11-27 实机量取（on_error 截图 1280x720）：B.R.C 图标占 1175-1208，
+                // 调令数字「0」text box = (1216, 29, 12, 16)，本 ROI 1210-1240 完整覆盖；
+                // 两位数会向左压到 ~1212，仍在范围内。无需再扩。
                 "roi": [
                     1210,
                     22,
                     30,
                     33
                 ],
+                // 2026-11-27：agent 侧 parse_ticket 本就把 O/o/〇/０ 归一化为 0
+                // （common.ZERO_LOOKALIKES），但框架这一层的 expected 只放 [0-9] 时，
+                // 若 OCR 真读成字母 O，识别会在动作执行前就判失败、归一化根本没机会跑。
+                // 两个 pattern 都放行，纯属兜底，不影响正常读数。
                 "expected": [
-                    "[0-9]"
+                    "[0-9]",
+                    "[Oo〇０]"
                 ]
             }
         },

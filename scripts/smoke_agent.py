@@ -40,6 +40,24 @@ DEFAULT_EXE = ROOT / "agent" / "maaeov-agent.exe"
 FAIL_MARKERS = ("ImportError", "Traceback", "DLL load failed")
 #: 自检日志（[MFA]{json} 结构化输出，module=自检）
 SELFCHECK_RE = re.compile(r'"module"[:：]\s*"自检".*?"result"[:：]\s*"(ok|fail)"')
+#: 注册规模日志（main.py 启动时打印）
+REGISTER_RE = re.compile(
+    r'"module"[:：]\s*"启动".*?"msg"[:：]\s*"已注册\s*(\d+)\s*个自定义动作\s*/\s*(\d+)\s*个自定义识别"')
+
+#: 与 tests/test_agent_registration.py 保持一致：只统计真正会被 main.py 导入的模块
+SAMPLE_MODULES = {"my_reco"}
+
+
+def expected_registration():
+    """从源码装饰器统计期望的动作/识别数量（防止"导入被删→动作变 null"再次漏网）。"""
+    actions = recos = 0
+    for f in (ROOT / "agent").glob("*.py"):
+        if f.stem in SAMPLE_MODULES or f.stem in ("main", "paths"):
+            continue
+        text = f.read_text(encoding="utf-8")
+        actions += len(re.findall(r"@AgentServer\.custom_action\(", text))
+        recos += len(re.findall(r"@AgentServer\.custom_recognition\(", text))
+    return actions, recos
 
 
 def _decode(raw: bytes) -> str:
@@ -107,6 +125,20 @@ def smoke(exe: Path, timeout: float) -> int:
 
     if selfcheck:
         print("[smoke] 自检输出已捕获（result=%s）" % selfcheck)
+
+    # 注册规模：唯一定量信号。2026-11-27 ruff --fix 删掉三个注册导入后，
+    # 进程照常启动、自检照常 ok，只有这里的数字会掉下来。
+    reg = REGISTER_RE.search(text)
+    want_a, want_r = expected_registration()
+    if reg is None:
+        fails.append("未捕获到注册规模日志（agent/main.py 启动应打印「已注册 N / M」）")
+    else:
+        got_a, got_r = int(reg.group(1)), int(reg.group(2))
+        print(f"[smoke] 注册: {got_a} 动作 / {got_r} 识别（源码装饰器 {want_a} / {want_r}）")
+        if (got_a, got_r) != (want_a, want_r):
+            fails.append(
+                f"注册数不符：实际 {got_a}/{got_r} ≠ 源码 {want_a}/{want_r}"
+                "——多半是 agent/main.py 的注册导入被删（每个都要带 noqa: F401）")
 
     if fails:
         print("[smoke] FAIL：")

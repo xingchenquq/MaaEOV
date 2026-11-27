@@ -23,11 +23,20 @@ try:
 except Exception:  # noqa: BLE001
     pass
 
+# ⚠️ 下面每个 import 的唯一作用是执行模块里的 @AgentServer.custom_* 注册装饰器，
+#    **没有本地引用**，因此全部标 noqa: F401 —— 少了 noqa 时 `ruff check --fix`
+#    会把它们当"未使用的导入"直接删掉，动作静默失效（2026-11-27 实际发生过：
+#    crisis_mission / past_event / soc_actions 三个模块被删，危机行动调令报
+#    「Action is null」、往期活动与认知海域的自定义动作全部丢失）。
+#    新增注册模块时，务必同样加 noqa: F401，并同步 tests/test_agent_registration.py。
 # import my_reco
 try:
+    import crisis_mission  # noqa: F401  注册危机行动调令的读写与扫荡设置
     import diagnostics  # noqa: F401  注册 custom_action「记录任务中止」
     import farm  # noqa: F401  注册 custom_recognition「FarmStaminaShort」（清体力体力不足判据）
     import my_action  # noqa: F401  注册 custom_action「地图拖动」（关卡地图拖动兜底，2026-11-24）
+    import past_event  # noqa: F401  注册往期活动的调令读写
+    import soc_actions  # noqa: F401  注册认知海域的自定义动作/识别
 
     # 2026-10-22：任务级日志上下文 + 中止留痕（诊断用，无业务逻辑）
     import task_trace  # noqa: F401  注册 TaskerEventSink，输出任务开始/摘要
@@ -43,6 +52,18 @@ except Exception as exc:  # noqa: BLE001
         "确认 agent/ 与 maa 包完整、且版本与资源一致。\n"
     )
     raise
+
+# 启动时打印注册规模：2026-11-27 的「动作静默变 null」事故里，进程能起、自检能过，
+# 只有注册数是唯一异常信号。scripts/smoke_agent.py 据此对比源码里的装饰器数量。
+# 只报数不阻断——统计本身出错不该变成新的故障源。
+try:
+    from mfalog import mfa_log as _mfa_log
+
+    _mfa_log("启动", "register", "ok",
+             f"已注册 {len(AgentServer._custom_action_holder)} 个自定义动作 / "
+             f"{len(AgentServer._custom_recognition_holder)} 个自定义识别")
+except Exception:  # noqa: BLE001
+    pass
 
 
 def _resolve_socket_id() -> str:
