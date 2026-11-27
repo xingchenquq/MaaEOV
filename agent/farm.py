@@ -16,7 +16,7 @@ import re
 
 from maa.agent.agent_server import AgentServer
 from maa.custom_recognition import CustomRecognition
-from maa.pipeline import JRecognitionType, JOCR
+from maa.pipeline import JOCR, JRecognitionType
 
 from common import _screencap
 from mfalog import mfa_log, mfa_warn

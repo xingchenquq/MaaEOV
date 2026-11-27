@@ -44,11 +44,12 @@ try:
 except Exception:  # noqa: BLE001
     pass
 
-import pj  # noqa: E402
 from maa.controller import AdbController  # noqa: E402
 from maa.resource import Resource  # noqa: E402
 from maa.tasker import Tasker, TaskerEventSink  # noqa: E402
 from maa.toolkit import Toolkit  # noqa: E402
+
+import pj  # noqa: E402
 
 OUT_DIR = os.path.join(ROOT, "debug", "task_runs")
 PI_CONFIG = os.path.join(ROOT, "config", "maa_pi_config.json")

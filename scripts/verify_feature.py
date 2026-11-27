@@ -35,10 +35,10 @@
 import hashlib
 import json
 import os
+import py_compile
 import re
 import subprocess
 import sys
-import py_compile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INTERFACE = os.path.join(ROOT, "interface.json")

@@ -12,7 +12,6 @@
 坐标基于 1280×720 基准分辨率。
 """
 
-import re
 import time
 
 from maa.agent.agent_server import AgentServer
@@ -20,7 +19,8 @@ from maa.context import Context
 from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
-from mfalog import mfa_log, mfa_err, mfa_warn
+from common import click, parse_ticket
+from mfalog import mfa_err, mfa_log, mfa_warn
 
 _MODULE = "往期活动"
 
@@ -41,24 +41,6 @@ _SLIDER_SETTLE_SEC = 1.0    # 点滑块最左后，等界面把次数归 1
 _PLUS_INTERVAL_SEC = 0.8    # 相邻两次「点加号」之间的间隔
 _AFTER_SET_SEC = 0.8        # 设置完成后、进入下一步（点击出发）前的缓冲
 
-# OCR 常把 0 读成字母 O/o 或全角 〇/０ —— 统一归一化为 '0'
-_ZERO_LOOKALIKES = str.maketrans({"O": "0", "o": "0", "〇": "0", "０": "0"})
-
-
-def _click(context: Context, x: int, y: int):
-    try:
-        context.tasker.controller.post_click(int(x), int(y)).wait()
-    except Exception as e:
-        mfa_err(_MODULE, "click", f"点击失败 ({x},{y})", error=e)
-
-
-def _parse_ticket(text: str) -> int:
-    """从 OCR 文本里解析出 0~6 的整数；失败返回 0。"""
-    if not text:
-        return 0
-    text = text.strip().translate(_ZERO_LOOKALIKES)
-    m = re.search(r"\d+", text)
-    return int(m.group(0)) if m else 0
 
 
 @AgentServer.custom_action("记录往日行动调令数")
@@ -76,7 +58,7 @@ class RecordPastEventTickets(CustomAction):
         try:
             detail = argv.reco_detail
             if detail and detail.best_result:
-                n = _parse_ticket(detail.best_result.text or "")
+                n = parse_ticket(detail.best_result.text or "")
         except Exception as e:
             mfa_err(_MODULE, "ticket_ocr", "读取调令 OCR 结果失败", error=e)
         _TICKET_COUNT = max(0, min(6, n))
@@ -123,13 +105,13 @@ class SetPastEventSweepCount(CustomAction):
             return False
 
         # 1) 滑块拉到最左，次数默认归 1（等界面刷新）
-        _click(context, _SLIDER_LEFT_X, _SLIDER_LEFT_Y)
+        click(context, _SLIDER_LEFT_X, _SLIDER_LEFT_Y, module=_MODULE)
         time.sleep(_SLIDER_SETTLE_SEC)
 
         # 2) 点击加号 (n-1) 次（每次之间留足间隔，避免点太快漏计）
         for i in range(n - 1):
             mfa_log(_MODULE, "sweep_set", "info", f"第 {i + 1}/{n - 1} 次点击加号 @({_PLUS_X},{_PLUS_Y})", idx=i + 1, total=n - 1)
-            _click(context, _PLUS_X, _PLUS_Y)
+            click(context, _PLUS_X, _PLUS_Y, module=_MODULE)
             time.sleep(_PLUS_INTERVAL_SEC)
 
         # 3) 留一点缓冲再交给下一步（点击出发）

@@ -16,6 +16,7 @@
 运行：python\\python.exe -m unittest tests.test_soc_gb_pick -v
 """
 import os
+
 os.environ.setdefault("MFAEOV_AGENT_LOG", "off")   # 单测日志不落盘（防污染 debug/mfa_agent.log）
 import sys
 import unittest
@@ -160,7 +161,7 @@ class TestGbPick(unittest.TestCase):
                          f"每张卡应只点一次，实际点击 {world.clicks}")
         xs = sorted(x for x, _ in world.clicks)
         self.assertEqual(xs, [653, 897], f"候选应为未被固化剔除、未被右边缘裁切的两张：{xs}")
-        for x, y in world.clicks:
+        for _, y in world.clicks:
             self.assertTrue(285 <= y <= 300, f"y 应落在图标区（≈294），实际 {y}")
 
     def test_no_double_click_same_coordinate(self):

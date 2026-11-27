@@ -12,7 +12,6 @@
   一次性确认，一次扫完所有次数后返回主界面（与往期活动「一次完成」同范式，而非逐次循环）。
 """
 
-import re
 import time
 
 from maa.agent.agent_server import AgentServer
@@ -20,29 +19,18 @@ from maa.context import Context
 from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
 
-from mfalog import mfa_log, mfa_err, mfa_warn
+from common import click, parse_ticket
+from mfalog import mfa_err, mfa_log, mfa_warn
 
 _MODULE = "危机行动"
 
 # 模块级状态：在 agent 子进程内持久，记录最近一次识别到的危机行动调令数
 _TICKET_COUNT: int = 0
 
-# OCR 常把 0 读成字母 O/o 或全角 〇/０ —— 统一归一化为 '0'
-_ZERO_LOOKALIKES = str.maketrans({"O": "0", "o": "0", "〇": "0", "０": "0"})
-
 
 #: 调令数量上限。pipeline 注释（CrisisMissionTickets.json「识别危机行动调令数」）
 #: 明确 OCR roi 覆盖「调令数 0-6」，且下游按 N-1 次点加号设战斗次数。
 _MAX_TICKETS = 6
-
-
-def _parse_ticket(text: str) -> int:
-    """从 OCR 文本里解析出非负整数；失败返回 0。**不做钳制**（见 _clamp_tickets）。"""
-    if not text:
-        return 0
-    text = text.strip().translate(_ZERO_LOOKALIKES)
-    m = re.search(r"\d+", text)
-    return int(m.group(0)) if m else 0
 
 
 def _clamp_tickets(n) -> int:
@@ -74,7 +62,7 @@ class RecordCrisisMissionTickets(CustomAction):
         try:
             detail = argv.reco_detail
             if detail and detail.best_result:
-                raw = _parse_ticket(detail.best_result.text or "")
+                raw = parse_ticket(detail.best_result.text or "")
                 n = _clamp_tickets(raw)
                 if raw > _MAX_TICKETS:
                     mfa_warn(_MODULE, "read_ticket",
@@ -98,7 +86,7 @@ class NoCrisisMissionTickets(CustomRecognition):
     def analyze(self, context: Context, argv: CustomRecognition.AnalyzeArg):
         global _TICKET_COUNT
         if _TICKET_COUNT <= 0:
-            mfa_log(_MODULE, "check_ticket", "skip", f"调令为 0（含读成 O / 识别失败兜底），不触发战斗，直接跳过并退出到主界面", count=_TICKET_COUNT, phase="判定")
+            mfa_log(_MODULE, "check_ticket", "skip", "调令为 0（含读成 O / 识别失败兜底），不触发战斗，直接跳过并退出到主界面", count=_TICKET_COUNT, phase="判定")
             return CustomRecognition.AnalyzeResult(
                 box=(0, 0, 1, 1), detail=f"tickets={_TICKET_COUNT}"
             )
@@ -117,13 +105,6 @@ _PLUS_X, _PLUS_Y = 1000, 458
 _SLIDER_SETTLE_SEC = 1.0    # 点滑块最左后，等界面把次数归 1
 _PLUS_INTERVAL_SEC = 0.8     # 相邻两次「点加号」之间的间隔
 _AFTER_SET_SEC = 0.8         # 设置完成后、点击出发前的缓冲
-
-
-def _click(context: Context, x: int, y: int):
-    try:
-        context.tasker.controller.post_click(int(x), int(y)).wait()
-    except Exception as e:
-        mfa_err(_MODULE, "click", f"点击失败 ({x},{y})", error=e)
 
 
 @AgentServer.custom_action("设置危机行动战斗次数")
@@ -146,13 +127,13 @@ class SetCrisisMissionSweepCount(CustomAction):
             return False
 
         # 1) 滑块拉到最左，次数默认归 1（等界面刷新）
-        _click(context, _SLIDER_LEFT_X, _SLIDER_LEFT_Y)
+        click(context, _SLIDER_LEFT_X, _SLIDER_LEFT_Y, module=_MODULE)
         time.sleep(_SLIDER_SETTLE_SEC)
 
         # 2) 点击加号 (n-1) 次（每次之间留足间隔，避免点太快漏计）
         for i in range(n - 1):
             mfa_log(_MODULE, "set_sweep", "info", f"点击加号 {i + 1}/{n - 1} 次 @({_PLUS_X},{_PLUS_Y})", idx=i + 1, total=n - 1, phase="扫荡设置")
-            _click(context, _PLUS_X, _PLUS_Y)
+            click(context, _PLUS_X, _PLUS_Y, module=_MODULE)
             time.sleep(_PLUS_INTERVAL_SEC)
 
         # 3) 留一点缓冲再交给下一步（点击出发）

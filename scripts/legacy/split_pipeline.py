@@ -192,7 +192,7 @@ def _advance_depth(line, depth, in_block):
             in_str = True
             i += 1
             continue
-        if c in "{[": 
+        if c in "{[":
             depth += 1
         elif c in "}]":
             depth -= 1

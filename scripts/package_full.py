@@ -1,4 +1,9 @@
-import os, re, sys, zipfile, json, subprocess
+import json
+import os
+import re
+import subprocess
+import sys
+import zipfile
 
 # 仓库根目录：本脚本位于 <root>/scripts/，由脚本位置推导两级父目录，
 # 克隆在任意路径都能打包（不硬编码本机路径）
@@ -52,6 +57,13 @@ def check_agent_exe():
             newest = max(newest, os.path.getmtime(p))
     if newest > os.path.getmtime(fp):
         print('⚠️  agent/*.py 比 exe 新：exe 可能是旧逻辑，建议重跑 scripts\\build_agent.py --install')
+    if '--skip-smoke' in sys.argv:
+        print('（--skip-smoke：跳过 agent 冒烟）')
+        return
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'smoke_agent.py'),
+                        '--exe', fp, '--timeout', '15'])
+    if r.returncode != 0:
+        sys.exit('agent 冒烟未通过，禁止打包（确认无碍可加 --skip-smoke）')
 
 
 check_agent_exe()
@@ -133,7 +145,7 @@ def sanitize_json(fp, rel):
         with open(fp, encoding='utf-8') as f:
             obj = json.load(f)
     except Exception as e:
-        raise SystemExit('密钥消毒中止：%s JSON 解析失败（%r）；禁止原样打包未消毒文件，请先修复该文件' % (rel, e))
+        raise SystemExit('密钥消毒中止：%s JSON 解析失败（%r）；禁止原样打包未消毒文件，请先修复该文件' % (rel, e)) from e
     removed = []
     _sanitize_walk(obj, removed)
     if not removed:

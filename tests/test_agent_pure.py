@@ -5,13 +5,14 @@
 行为验证仍靠 `verify_feature.py` + 实机回归，二者分工不同。
 
 覆盖：
-* `crisis_mission._parse_ticket` / `_clamp_tickets` —— OCR 误读兜底（本次修复的缺陷）
+* `crisis_mission.parse_ticket` / `_clamp_tickets` —— OCR 误读兜底（本次修复的缺陷）
 * `common._parse_param` —— custom_action_param 的四种形态
 * `mfalog._redact` / `_redact_str` —— 凭证打码（日志是唯一明细载体，打码失效等于泄漏）
 
 运行：python\\python.exe -m unittest discover -s tests -v
 """
 import os
+
 os.environ.setdefault("MFAEOV_AGENT_LOG", "off")   # 单测日志不落盘（防污染 debug/mfa_agent.log）
 import sys
 import unittest
@@ -23,8 +24,9 @@ for p in (AGENT, os.path.join(ROOT, "scripts")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import common  # noqa: E402
 import crisis_mission  # noqa: E402
+
+import common  # noqa: E402
 import mfalog  # noqa: E402
 
 
@@ -32,24 +34,24 @@ class TestParseTicket(unittest.TestCase):
     """`_parse_ticket` 只做解析，不负责钳制；钳制在 `_clamp_tickets`。"""
 
     def test_normal(self):
-        self.assertEqual(crisis_mission._parse_ticket("3"), 3)
-        self.assertEqual(crisis_mission._parse_ticket("调令 5"), 5)
-        self.assertEqual(crisis_mission._parse_ticket(" 6 "), 6)
+        self.assertEqual(crisis_mission.parse_ticket("3"), 3)
+        self.assertEqual(crisis_mission.parse_ticket("调令 5"), 5)
+        self.assertEqual(crisis_mission.parse_ticket(" 6 "), 6)
 
     def test_zero_lookalikes(self):
-        self.assertEqual(crisis_mission._parse_ticket("O"), 0)
-        self.assertEqual(crisis_mission._parse_ticket("o"), 0)
-        self.assertEqual(crisis_mission._parse_ticket("〇"), 0)
-        self.assertEqual(crisis_mission._parse_ticket("０"), 0)
+        self.assertEqual(crisis_mission.parse_ticket("O"), 0)
+        self.assertEqual(crisis_mission.parse_ticket("o"), 0)
+        self.assertEqual(crisis_mission.parse_ticket("〇"), 0)
+        self.assertEqual(crisis_mission.parse_ticket("０"), 0)
 
     def test_empty_and_garbage(self):
-        self.assertEqual(crisis_mission._parse_ticket(""), 0)
-        self.assertEqual(crisis_mission._parse_ticket(None), 0)
-        self.assertEqual(crisis_mission._parse_ticket("调令"), 0)
+        self.assertEqual(crisis_mission.parse_ticket(""), 0)
+        self.assertEqual(crisis_mission.parse_ticket(None), 0)
+        self.assertEqual(crisis_mission.parse_ticket("调令"), 0)
 
     def test_raw_value_not_clamped(self):
         # 解析层如实返回，钳制交给 _clamp_tickets（两层职责分开才好测）
-        self.assertEqual(crisis_mission._parse_ticket("50"), 50)
+        self.assertEqual(crisis_mission.parse_ticket("50"), 50)
 
 
 class TestClampTickets(unittest.TestCase):
@@ -71,8 +73,8 @@ class TestClampTickets(unittest.TestCase):
 
     def test_end_to_end(self):
         # 真实链路：OCR 文本 -> 解析 -> 钳制
-        self.assertEqual(crisis_mission._clamp_tickets(crisis_mission._parse_ticket("50")), 6)
-        self.assertEqual(crisis_mission._clamp_tickets(crisis_mission._parse_ticket("O")), 0)
+        self.assertEqual(crisis_mission._clamp_tickets(crisis_mission.parse_ticket("50")), 6)
+        self.assertEqual(crisis_mission._clamp_tickets(crisis_mission.parse_ticket("O")), 0)
 
 
 class TestParseParam(unittest.TestCase):

@@ -11,7 +11,6 @@
 
 排查时：`grep '"event": "task_abort"' debug/mfa_agent.log`，再按 task_id 拉出该次任务的完整轨迹。
 """
-import os
 
 from maa.agent.agent_server import AgentServer
 from maa.custom_action import CustomAction

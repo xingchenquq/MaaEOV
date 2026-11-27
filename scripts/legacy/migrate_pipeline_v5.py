@@ -622,7 +622,7 @@ def migrate_pipeline_file(
     all_changes = []
 
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             content = f.read()
             # 检测原文件的缩进风格
             original_indent = detect_indent(content)
@@ -707,7 +707,7 @@ def collect_all_is_sub_nodes(json_files: list) -> set:
 
     for json_file in json_files:
         try:
-            with open(json_file, "r", encoding="utf-8") as f:
+            with open(json_file, encoding="utf-8") as f:
                 content = f.read()
                 data = parse_jsonc(content)
 

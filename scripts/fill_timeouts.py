@@ -200,7 +200,7 @@ def main(argv=None) -> int:
     print("\n按文件（降序）：")
     for fn, plan in sorted(per_file.items(), key=lambda x: (-len(x[1]), x[0])):
         tiers = {}
-        for _, _, _, v, t in plan:
+        for _, _, _, _, t in plan:
             tiers[t] = tiers.get(t, 0) + 1
         head = "、".join(n for n, *_ in plan[:4]) + ("…" if len(plan) > 4 else "")
         print(f"  {fn:<28}{len(plan):>4} 个  {tiers}  {head}")

@@ -1,6 +1,6 @@
 from maa.agent.agent_server import AgentServer
-from maa.custom_recognition import CustomRecognition
 from maa.context import Context
+from maa.custom_recognition import CustomRecognition
 
 
 @AgentServer.custom_recognition("my_reco_222")
@@ -12,7 +12,7 @@ class MyRecongition(CustomRecognition):
         argv: CustomRecognition.AnalyzeArg,
     ) -> CustomRecognition.AnalyzeResult:
 
-        reco_detail = context.run_recognition(
+        _ = context.run_recognition(
             "MyCustomOCR",
             argv.image,
             pipeline_override={"MyCustomOCR": {"roi": [100, 100, 200, 300]}},
@@ -25,7 +25,7 @@ class MyRecongition(CustomRecognition):
         # make a new context to override the pipeline, only for itself
         new_context = context.clone()
         new_context.override_pipeline({"MyCustomOCR": {"roi": [100, 200, 300, 400]}})
-        reco_detail = new_context.run_recognition("MyCustomOCR", argv.image)
+        _ = new_context.run_recognition("MyCustomOCR", argv.image)  # 示例：结果仅演示获取方式
 
         click_job = context.tasker.controller.post_click(10, 20)
         click_job.wait()

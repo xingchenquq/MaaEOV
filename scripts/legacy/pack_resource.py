@@ -52,7 +52,7 @@ def iter_resource_files():
 
 
 def load_interface(version_override=None):
-    with open(INTERFACE_JSON, "r", encoding="utf-8") as fh:
+    with open(INTERFACE_JSON, encoding="utf-8") as fh:
         data = json.load(fh)
     if version_override:
         data["version"] = version_override

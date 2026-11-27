@@ -8,7 +8,8 @@
 | `scripts/legacy/` | **历史一次性脚本**（入库） | 某次变更 / 适配的批处理产物，保留作记录与参考。**不要在当前目录结构上盲跑**——它们写死的节点名、文件名、坐标对应的是旧版状态 |
 | `scripts/local/` | **本机专用**（不入库） | 含本机绝对路径 / 个人模拟器录制，由 `.gitignore` 的 `/scripts/local/` 整目录排除 |
 
-> 一次性脚本多为某条开发记录（见根目录 `开发记录.md`）的配套产物；每条记录里能查到当时的根因与验证方式。
+> 一次性脚本的来龙去脉（根因 + 验证方式）写在**各自 docstring** 与当时的 git commit
+> message 里，`git log --follow scripts/legacy/<脚本名>` 可追。
 
 ## 常备工具（`scripts/`）
 
@@ -24,6 +25,7 @@
 | `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本，输出目录支持 `--out DIR` / `MFA_OUT` | 升级 GUI 宿主时（产出物不入库） |
 | `build_agent.py` | **agent 冻结**：PyInstaller onefile 产出 `maaeov-agent.exe`（约 50 MB），`--install` 复制到 `agent/`。构建前会把 `<env>/Library/bin`、`<env>/DLLs` 前置到 PATH——否则 conda 的 `ffi-8.dll` 找不到，exe 一启动就 `ImportError: _ctypes`（实测坑） | 改完 agent 代码、发版前 |
 | `agent_mode.py` | **入口形态切换**：`--show` 看当前形态；`--python` 切解释器（平时，OTA 包 ~22 MB）；`--exe` 切冻结 exe（发版，OTA 包 ~71 MB）。只改 `interface.json` 的 `agent` 块，两个打包脚本据此自动适配 | 决定这次发哪种形态时 |
+| `smoke_agent.py` | **冻结 exe 冒烟**（不连模拟器）：启动 exe 等 ~1s 的自检日志，出现 `selfcheck ok` 且无 ImportError 即 PASS；被超时杀掉=健康（agent 在等 MFA 连它）。已接进 `build_agent.py --install` 与 `package_full.py`（exe 形态）作为闸门 | 换机器/杀软误删后排查；发版闸门 |
 | `build_common.py` | 构建脚本共用的输出目录解析（**不单独运行**）：`--out` > `MAAEOV_OUT` > 项目根 `build.local.json` > 默认 `dist/` | 被 `package_full.py` / `build_resource_zip.py` 导入 |
 
 **agent 入口形态**（2026-11-27）：`interface.json` 的 `child_exec` 已从
@@ -81,7 +83,7 @@
 
 | 脚本 | 用途 |
 |---|---|
-| `legacy/` 内其余脚本 | 见 `开发记录.md` 对应版本的"配套产物"说明 |
+| `legacy/` 内其余脚本 | 用途见各自 docstring；历史背景用 `git log --follow <脚本>` 追 |
 
 ## `local/` · 本机专用（不入库）
 

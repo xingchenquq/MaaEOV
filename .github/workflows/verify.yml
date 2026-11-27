@@ -61,5 +61,12 @@ jobs:
       - name: Install test deps
         run: pip install numpy maafw
 
+      # 代码规范（2026-11-27 起）：口径见 ruff.toml，与 Maadori 的 ruff 门禁对齐。
+      # legacy/ 只保留 pyflakes；具体豁免见配置内注释。
+      - name: Ruff
+        run: |
+          pip install ruff==0.17.1
+          ruff check agent scripts tests
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v

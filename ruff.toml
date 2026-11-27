@@ -1,0 +1,31 @@
+# 代码规范（2026-11-27 新增，对齐 Maadori 的 ruff.toml 口径）
+#
+# 用法：
+#   python -m ruff check agent scripts tests
+#   python -m ruff check agent scripts tests --fix
+#
+# 首次启用基线：legacy/ 与 local/ 历史脚本不改写法（改了只会制造无关 diff），
+# 新代码按本规则来。
+
+line-length = 120
+target-version = "py312"
+
+[lint]
+# E/W = pycodestyle 风格，F = pyflakes 逻辑错误，I = isort 导入排序，
+# UP = pyupgrade 语法现代化，B = flake8-bugbear 常见陷阱
+select = ["E", "W", "F", "I", "UP", "B"]
+ignore = [
+    "E501",   # 行长由顶层 line-length 统一控制
+    "B008",   # 允许在默认参数里调用（pipeline 工具里有此类写法）
+    "UP009",  # 保留 # -*- coding: utf-8 -*- 声明（存量文件都有，删了只制造 diff）
+    "UP031",  # % 格式化是既有风格（scripts/ 21 处），改 f-string 只制造 diff
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["B011"]                 # 测试里允许 assert False 之类写法
+"scripts/legacy/*" = ["E", "W", "I", "UP", "B"]  # 历史一次性脚本只保留 pyflakes（F）
+"scripts/gen_flow_doc.py" = ["B023"]  # 闭包在同轮循环内同步调用，无晚绑定风险
+"scripts/local/*" = ["E501", "UP", "I"]                  # 本机专用，不入库
+
+[lint.isort]
+known-first-party = ["common", "mfalog", "paths", "selfcheck", "evidence", "imaging", "task_trace", "pj", "check_graph", "check_levels"]

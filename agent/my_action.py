@@ -26,10 +26,10 @@ import subprocess
 import time
 
 from maa.agent.agent_server import AgentServer
-from maa.custom_action import CustomAction
 from maa.context import Context
+from maa.custom_action import CustomAction
 
-from mfalog import mfa_log, mfa_err
+from mfalog import mfa_err, mfa_log
 from paths import program_root
 
 _MODULE = "MyAction"

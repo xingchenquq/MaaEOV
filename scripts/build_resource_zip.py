@@ -1,4 +1,7 @@
-import os, sys, zipfile, json
+import json
+import os
+import sys
+import zipfile
 
 # 资源 OTA 包构建（参照 Maadori 拆包发版规范，2026-10-05 适配 MaaEOV）
 #

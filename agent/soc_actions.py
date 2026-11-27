@@ -41,14 +41,14 @@ import subprocess
 import time
 
 from maa.agent.agent_server import AgentServer
+from maa.context import Context
 from maa.custom_action import CustomAction
 from maa.custom_recognition import CustomRecognition
-from maa.context import Context
-from maa.pipeline import JRecognitionType, JOCR, JTemplateMatch
+from maa.pipeline import JOCR, JRecognitionType, JTemplateMatch
 
 import evidence
-from common import _parse_param, _screencap
-from mfalog import mfa_log, mfa_err, mfa_warn
+from common import _parse_param, _screencap, click
+from mfalog import mfa_err, mfa_log, mfa_warn
 from paths import program_root
 
 _MODULE = "SoC"
@@ -662,10 +662,8 @@ class SoCAwaitBattle(CustomAction):
 
     @staticmethod
     def _click(context, x, y):
-        try:
-            context.tasker.controller.post_click(int(x), int(y)).wait()
-        except Exception as e:
-            mfa_err(_MODULE, "await_battle_click", f"点击失败 ({x},{y})", error=e)
+        # 2026-11-27 收敛到 common.click（此前 5 份逐字重复）；event 名保留便于日志定位
+        click(context, x, y, event="await_battle_click", module=_MODULE)
 
 
 @AgentServer.custom_action("SoCPickInBattleBuff")
@@ -723,10 +721,8 @@ class SoCPickInBattleBuff(CustomAction):
 
     @staticmethod
     def _click(context, x, y):
-        try:
-            context.tasker.controller.post_click(int(x), int(y)).wait()
-        except Exception as e:
-            mfa_err(_MODULE, "in_buff_click", f"点击失败 ({x},{y})", error=e)
+        # 2026-11-27 收敛到 common.click（此前 5 份逐字重复）；event 名保留便于日志定位
+        click(context, x, y, event="in_buff_click", module=_MODULE)
 
 
 
@@ -1224,10 +1220,8 @@ class SoCGBPickAvailable(CustomAction):
 
     @staticmethod
     def _click(context, x, y):
-        try:
-            context.tasker.controller.post_click(int(x), int(y)).wait()
-        except Exception as e:
-            mfa_err(_MODULE, "gb_pick_click", f"点击失败 ({x},{y})", error=e)
+        # 2026-11-27 收敛到 common.click（此前 5 份逐字重复）；event 名保留便于日志定位
+        click(context, x, y, event="gb_pick_click", module=_MODULE)
 
     @staticmethod
     def _swipe(context, begin, end):

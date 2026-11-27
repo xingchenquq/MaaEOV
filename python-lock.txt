@@ -1,0 +1,23 @@
+# 内嵌解释器 python\python.exe 的依赖快照（pip freeze --all，2026-11-27）
+#
+# 用途：解释器形态发版时，核对 python\ 目录里的包与本快照一致——
+# maafw 版本尤其必须与 GUI 宿主 runtimes\win-x64\native\MaaAgentServer.dll 同版本，
+# 否则 agent 启动静默挂起。python\ 本身不入 git（.gitignore /python/），
+# 本文件是它唯一的版本记录。
+#
+# 重新生成：python\python.exe -m pip freeze --all > python-lock.txt（注意核对 diff）
+backports.zstd==1.8.0
+brotli==1.2.1
+inflate64==1.0.4
+MaaAgentBinary==1.0.1
+MaaFw==5.12.3
+multivolumefile==0.2.3
+numpy==2.5.2
+pip==26.2.1
+psutil==7.2.2
+py7zr==1.1.4
+pybcj==1.0.8
+pycryptodomex==3.24.2
+pyppmd==1.3.1
+StrEnum==0.4.15
+texttable==1.7.2

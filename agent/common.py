@@ -5,12 +5,43 @@
 功能移除时不能连带删掉，否则两个模块直接 ImportError。
 """
 import json
+import re
 
 from maa.context import Context
 
 from mfalog import mfa_err
 
 _MODULE = "common"
+
+#: OCR 常把 0 读成字母 O/o 或全角 〇/０ —— 统一归一化为 '0'
+#: 2026-11-27 收敛：此前 crisis_mission / past_event 各有一份逐字相同的表。
+ZERO_LOOKALIKES = str.maketrans({"O": "0", "o": "0", "〇": "0", "０": "0"})
+
+
+def click(context: Context, x, y, *, module: str = _MODULE, event: str = "click"):
+    """向控制器投递一次点击并等待完成；失败只记日志、不抛——点击失败不该炸整个动作。
+
+    2026-11-27 收敛：同一实现此前散在 crisis_mission / past_event /
+    soc_actions（3 处类内嵌套），共 5 份，只有日志 module/event 名不同。
+    """
+    try:
+        context.tasker.controller.post_click(int(x), int(y)).wait()
+    except Exception as e:
+        mfa_err(module, event, f"点击失败 ({x},{y})", error=e)
+
+
+def parse_ticket(text: str) -> int:
+    """从 OCR 文本里解析出非负整数；失败返回 0。**不做上限钳制**——上限语义各任务
+    不同（如 crisis_mission._clamp_tickets 按 0..6 截断），归一化见 ZERO_LOOKALIKES。
+
+    2026-11-27 收敛：此前 crisis_mission / past_event 各有一份逐字相同的实现
+    （past_event 的 docstring 写「0~6」但同样没钳制，行为一致）。
+    """
+    if not text:
+        return 0
+    text = text.strip().translate(ZERO_LOOKALIKES)
+    m = re.search(r"\d+", text)
+    return int(m.group(0)) if m else 0
 
 
 def _parse_param(raw):

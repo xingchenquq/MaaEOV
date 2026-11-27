@@ -31,7 +31,7 @@ import logging
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 # ── 敏感字段定义 ────────────────────────────────────────────────────────────
 # 仅覆盖真正的凭证类关键词；「ticket / 调令 / session / key(单独)」等游戏/普通词故意排除，
@@ -54,7 +54,7 @@ _PREFIX_RE = re.compile(r"\b(sk-[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{8,}|xox[baprs]-[
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).astimezone().isoformat(timespec="milliseconds")
+    return datetime.now(UTC).astimezone().isoformat(timespec="milliseconds")
 
 
 def _redact_str(s: str) -> str:
@@ -181,7 +181,7 @@ class _StructFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         result = self._LEVEL_TO_RESULT.get(record.levelname.lower(), record.levelname.lower())
         rec = {
-            "ts": datetime.fromtimestamp(record.created, timezone.utc).astimezone().isoformat(timespec="milliseconds"),
+            "ts": datetime.fromtimestamp(record.created, UTC).astimezone().isoformat(timespec="milliseconds"),
             "module": record.name,
             "event": "log",
             "result": result,

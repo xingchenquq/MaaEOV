@@ -49,7 +49,7 @@ def _read_local_config():
         with open(CONFIG_FILE, encoding='utf-8') as f:
             obj = json.load(f)
     except Exception as e:
-        raise SystemExit('build.local.json 解析失败（%r），请修正或删除该文件' % (e,))
+        raise SystemExit('build.local.json 解析失败（%r），请修正或删除该文件' % (e,)) from e
     out = obj.get('out') if isinstance(obj, dict) else None
     return out or None
 

@@ -4,7 +4,6 @@ MaaFramework 节点支持 `focus` 字段；MFAAvalonia 在 `Node.PipelineNode.St
 事件时，把 focus 内容以 display=log 形式写入 GUI 日志面板（见 FocusHandler.cs）。
 这样跑认知海域时日志会按步骤打印，卡在哪一步一目了然，且不新增节点、不弹窗。
 """
-import os
 
 P = r'C:\Users\Lee\Documents\Python\MaaEOV\resource\base\pipeline\认知海域.json'
 s = open(P, encoding='utf-8').read()

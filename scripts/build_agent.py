@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把 agent/ 冻结成单文件 exe（形态对齐 Maadori 的 build-agent）。
+r"""把 agent/ 冻结成单文件 exe（形态对齐 Maadori 的 build-agent）。
 
 为什么冻结
 ----------
@@ -30,6 +30,7 @@ import argparse
 import importlib.util
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -115,6 +116,8 @@ def main(argv=None) -> int:
                     help="构建后复制到 agent/maaeov-agent.exe（打包前必做）")
     ap.add_argument("--install-only", action="store_true",
                     help="跳过构建，仅把 --out 目录里已有的 exe 复制到 agent/")
+    ap.add_argument("--no-smoke", action="store_true",
+                    help="安装后不跑冒烟验证（默认会跑，失败即中止）")
     args = ap.parse_args(argv)
 
     out_dir = Path(args.out).expanduser()
@@ -134,6 +137,11 @@ def main(argv=None) -> int:
             _fail(f"--install 需要先构建，未找到 {exe}")
         dest = install(exe)
         print(f"[build_agent] 已安装到: {dest}")
+        if not args.no_smoke:
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "smoke_agent.py"),
+                                "--exe", str(dest)])
+            if r.returncode != 0:
+                _fail("agent 冒烟未通过，禁止打包（确认无碍可用 --no-smoke 跳过）")
     else:
         print("[build_agent] 未安装到 agent/（加 --install 才会复制）")
     return 0

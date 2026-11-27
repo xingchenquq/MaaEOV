@@ -6,10 +6,11 @@ _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _THIS_DIR not in sys.path:
     sys.path.insert(0, _THIS_DIR)
 
-from maa.agent.agent_server import AgentServer
-from maa.toolkit import Toolkit
+# noqa: E402 —— 上面先把 agent/ 插入 sys.path，扁平模块才能导入
+from maa.agent.agent_server import AgentServer  # noqa: E402
+from maa.toolkit import Toolkit  # noqa: E402
 
-from mfalog import configure_stdlib_logging
+from mfalog import configure_stdlib_logging  # noqa: E402
 
 # 统一接管 stdlib logging，使 MaaFW / 各组件既有的 log.info/error 也转为结构化 [MFA]{json}
 configure_stdlib_logging()
@@ -24,14 +25,12 @@ except Exception:  # noqa: BLE001
 
 # import my_reco
 try:
-    import crisis_mission
+    import diagnostics  # noqa: F401  注册 custom_action「记录任务中止」
     import farm  # noqa: F401  注册 custom_recognition「FarmStaminaShort」（清体力体力不足判据）
     import my_action  # noqa: F401  注册 custom_action「地图拖动」（关卡地图拖动兜底，2026-11-24）
-    import past_event
-    import soc_actions
+
     # 2026-10-22：任务级日志上下文 + 中止留痕（诊断用，无业务逻辑）
     import task_trace  # noqa: F401  注册 TaskerEventSink，输出任务开始/摘要
-    import diagnostics  # noqa: F401  注册 custom_action「记录任务中止」
 except Exception as exc:  # noqa: BLE001
     # Agent 由 MaaFramework 按 interface.json 的 agent 块拉起，崩溃信息只进
     # MFA 主机日志（不写 maafw.log）。这里打印显式错误，方便在主机日志里
@@ -39,9 +38,9 @@ except Exception as exc:  # noqa: BLE001
     _howto = ("agent\\maaeov-agent.exe" if getattr(sys, "frozen", False)
               else "python agent\\main.py")
     sys.stderr.write(
-        "\n[MaaEOV] Agent 启动失败：自定义模块导入错误 -> {!r}\n"
-        "排查：在软件目录执行 '{}' 手动运行，\n"
-        "确认 agent/ 与 maa 包完整、且版本与资源一致。\n".format(exc, _howto)
+        f"\n[MaaEOV] Agent 启动失败：自定义模块导入错误 -> {exc!r}\n"
+        f"排查：在软件目录执行 '{_howto}' 手动运行，\n"
+        "确认 agent/ 与 maa 包完整、且版本与资源一致。\n"
     )
     raise
 

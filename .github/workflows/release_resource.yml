@@ -28,6 +28,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # ⚠️ 2026-11-27 守卫：agent 冻结形态（child_exec = agent/maaeov-agent.exe）下，
+      #    exe 是 gitignore 的构建产物，CI checkout 拿不到，build_resource_zip.py 会按
+      #    「agent exe 缺失」硬中止。请在本机跑 scripts/build_agent.py --install 后本地打包
+      #    （见 docs/release.md），或先用 scripts/agent_mode.py --python 切回解释器形态。
+      - name: Guard - frozen-agent exe cannot be built in CI
+        run: |
+          child=$(python3 -c "import json;print(json.load(open('interface.json',encoding='utf-8'))['agent']['child_exec'])")
+          if [ "${child##*/}" = "maaeov-agent.exe" ]; then
+            echo "::error::interface.json 为冻结形态（$child），agent exe 不入库，CI 无法打包。请本机打包（docs/release.md），或 agent_mode.py --python 切回解释器形态"
+            exit 1
+          fi
+
       - name: Resolve tag
         id: tag
         shell: bash
