@@ -25,7 +25,7 @@
 | `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本，输出目录支持 `--out DIR` / `MFA_OUT` | 升级 GUI 宿主时（产出物不入库） |
 | `build_agent.py` | **agent 冻结**：PyInstaller onefile 产出 `maaeov-agent.exe`（约 50 MB），`--install` 复制到 `agent/`。构建前会把 `<env>/Library/bin`、`<env>/DLLs` 前置到 PATH——否则 conda 的 `ffi-8.dll` 找不到，exe 一启动就 `ImportError: _ctypes`（实测坑） | 改完 agent 代码、发版前 |
 | `agent_mode.py` | **入口形态切换**：`--show` 看当前形态；`--python` 切解释器（平时，OTA 包 ~22 MB）；`--exe` 切冻结 exe（发版，OTA 包 ~71 MB）。只改 `interface.json` 的 `agent` 块，两个打包脚本据此自动适配 | 决定这次发哪种形态时 |
-| `smoke_agent.py` | **冻结 exe 冒烟**（不连模拟器）：启动 exe 等 ~1s 的自检日志，出现 `selfcheck ok` 且无 ImportError 即 PASS；被超时杀掉=健康（agent 在等 MFA 连它）。已接进 `build_agent.py --install` 与 `package_full.py`（exe 形态）作为闸门 | 换机器/杀软误删后排查；发版闸门 |
+| `smoke_agent.py` | **冻结 exe 冒烟**（不连模拟器）：启动 exe 等 ~1s 的自检日志，出现 `selfcheck ok`、无 ImportError、且**注册数与源码装饰器数一致**才 PASS；被超时杀掉=健康（agent 在等 MFA 连它）。注册数校验是 2026-11-27「lint 删掉注册导入 → 动作变 null」事故的闸门 | 换机器/杀软误删后排查；发版闸门 |
 | `build_common.py` | 构建脚本共用的输出目录解析（**不单独运行**）：`--out` > `MAAEOV_OUT` > 项目根 `build.local.json` > 默认 `dist/` | 被 `package_full.py` / `build_resource_zip.py` 导入 |
 
 **agent 入口形态**（2026-11-27）：`interface.json` 的 `child_exec` 已从
