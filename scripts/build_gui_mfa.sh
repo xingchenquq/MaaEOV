@@ -43,6 +43,22 @@ VER="${MFA_VER:-1.1.0}"
 ICON="${MFA_ICON:-$PROJECT_ROOT/Assets/logo.ico}"
 DOTNET="${DOTNET:-/c/Program Files/dotnet/dotnet.exe}"
 
+# 输出目录也可用 --out DIR 指定（优先于 MFA_OUT）；相对路径按项目根解析。
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out)   [ $# -ge 2 ] || { echo "--out 需要目录参数" >&2; exit 2; }; OUT="$2"; shift 2 ;;
+    --out=*) OUT="${1#*=}"; shift ;;
+    -h|--help)
+      sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      exit 0 ;;
+    *) echo "未知参数：$1（可用：--out DIR）" >&2; exit 2 ;;
+  esac
+done
+case "$OUT" in
+  /*|[A-Za-z]:[\\/]*) : ;;
+  *) OUT="$PROJECT_ROOT/$OUT" ;;
+esac
+
 if [ ! -f "$SRC/MFAAvalonia.Desktop/MFAAvalonia.Desktop.csproj" ]; then
   echo "错误：MFA 源码不存在或不是 MFAAvalonia 仓库" >&2
   echo "  实际路径：$SRC" >&2

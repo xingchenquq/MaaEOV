@@ -1,4 +1,4 @@
-import os, zipfile, json
+import os, sys, zipfile, json
 
 # 资源 OTA 包构建（参照 Maadori 拆包发版规范，2026-10-05 适配 MaaEOV）
 #
@@ -15,9 +15,16 @@ import os, zipfile, json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # 本脚本在 <root>/scripts/ 下
 VER = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))['version']
-OUT_DIR = os.path.join(ROOT, 'dist')  # 与完整包同目录，便于一起发布
+
+# 输出目录：--out > MAAEOV_OUT > build.local.json > 默认 <root>/dist（与完整包同目录）
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from build_common import pop_out_arg, resolve_out_dir  # noqa: E402
+
+_CLI_OUT, _ = pop_out_arg(sys.argv)
+OUT_DIR, OUT_SRC = resolve_out_dir(_CLI_OUT)
 os.makedirs(OUT_DIR, exist_ok=True)
 OUT = os.path.join(OUT_DIR, 'MaaEOV-%s-resource-win-x64.zip' % VER)
+print('输出目录: %s（来源：%s）' % (OUT_DIR, OUT_SRC))
 
 # 排除目录：原始素材截图源 / 字节码缓存 / 运行期产物 / 版本控制 / 运行时配置
 EXCLUDE_DIRS = {

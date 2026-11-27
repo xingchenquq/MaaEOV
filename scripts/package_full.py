@@ -3,7 +3,14 @@ import os, re, sys, zipfile, json, subprocess
 # 仓库根目录：本脚本位于 <root>/scripts/，由脚本位置推导两级父目录，
 # 克隆在任意路径都能打包（不硬编码本机路径）
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(ROOT, 'dist')  # 必须在项目目录内
+
+# 输出目录：--out > MAAEOV_OUT > build.local.json > 默认 <root>/dist
+# （本机通过 build.local.json 统一指向运行目录，见 scripts/build_common.py）
+sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from build_common import pop_out_arg, resolve_out_dir  # noqa: E402
+
+_CLI_OUT, sys.argv = pop_out_arg(sys.argv)
+OUT_DIR, OUT_SRC = resolve_out_dir(_CLI_OUT)
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # ---- 打包前置：全量校验（死链/同名节点/扫荡链 timeout/ROI 越界/override 断链等），防把坏资源发出去 ----
@@ -17,6 +24,7 @@ if not SKIP_VERIFY:
 VER = json.load(open(os.path.join(ROOT, 'interface.json'), encoding='utf-8'))['version']
 # 资源名用 ASCII（与历史 Release 一致；中文会被 gh 吞掉）
 OUT = os.path.join(OUT_DIR, 'MaaEOV-%s-full-package.zip' % VER)
+print('输出目录: %s（来源：%s）' % (OUT_DIR, OUT_SRC))
 if os.path.exists(OUT):
     os.remove(OUT)
 
@@ -28,7 +36,9 @@ SKIP_DIRS = {'.git', '.github', '.workbuddy', '.mimosa', 'temp', 'debug', 'docs'
 # 排除文件（开发产物/打包脚本自身）
 SKIP_FILES = {'MaaEOV-resource.zip',
               'DependencySetup_依赖库安装_win.bat',
-              'package_full.py', 'package_full_log.txt'}
+              'package_full.py', 'package_full_log.txt',
+              'build.local.json',  # 本机构建输出配置，不外发
+              'requirements-dev.txt'}  # 开发环境依赖清单，发行包不需要
 
 
 def keep(rel):

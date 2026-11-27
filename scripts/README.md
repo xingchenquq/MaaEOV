@@ -19,9 +19,15 @@
 | `check_levels.py` | **关卡自洽校验**（CI 强制）：以 `resource/base/data/level_groups.json` 为真值，反查 interface case 名 / pipeline 节点 ID / 卡片归属 三者是否一致。2026-10-22「G501 错标巅峰时刻」即由它拦下 | 增删关卡、改 case 名后 |
 | `run_tasks.py` | **逐任务实机冒烟 / 回归驱动**：按任务跑一遍并输出「真实节点路径 + 每个识别节点的 text/score/box + 失败截图」，产出 `debug/task_runs/report_*.json`。支持 `--only / --smoke / --override / --disable`。adb 配置读 `config/maa_pi_config.json`，换机免改代码 | 改完 pipeline 后逐任务验证；**需模拟器 + 游戏状态，不进 CI** |
 | `gen_flow_doc.py` | 从 pipeline 再生 `docs/internal/任务流程与UI重测清单.md`（内部文档不入库，CI 不比对；pipeline 变更后本地重跑即可） | 每次改 pipeline 后 |
-| `package_full.py` | **完整包打包**（发版唯一通道）：前置自动跑 `verify_feature.py` → 按排除规则收集 → 密钥消毒（递归键名匹配）→ 包内复核，产出 `dist/MaaEOV-<版本>-full-package.zip`。发布流程见 `docs/release.md` | 每次发版 |
+| `package_full.py` | **完整包打包**（发版唯一通道）：前置自动跑 `verify_feature.py` → 按排除规则收集 → 密钥消毒（递归键名匹配）→ 包内复核，产出 `<输出目录>/MaaEOV-<版本>-full-package.zip`（默认 `dist/`，本机由 `build.local.json` 指向运行目录）。发布流程见 `docs/release.md` | 每次发版 |
 | `build_resource_zip.py` | **资源 OTA 包**：`interface.json` + `resource/` + `agent/`，构建后做 `LEAK_MARKERS` 程序文件泄漏阻断，产出 `dist/MaaEOV-<版本>-resource-win-x64.zip`。`.github/workflows/release_resource.yml` 手动触发时也用它（2026-11-24 起，替代 pack_resource.py） | 发版需增量更新时 |
-| `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本 | 升级 GUI 宿主时（产出物不入库） |
+| `build_gui_mfa.sh` | MFAAvalonia GUI（MaaEOV.exe）构建脚本，输出目录支持 `--out DIR` / `MFA_OUT` | 升级 GUI 宿主时（产出物不入库） |
+| `build_common.py` | 构建脚本共用的输出目录解析（**不单独运行**）：`--out` > `MAAEOV_OUT` > 项目根 `build.local.json` > 默认 `dist/` | 被 `package_full.py` / `build_resource_zip.py` 导入 |
+
+**关于输出目录**（2026-11-27）：两个打包脚本的产物不再固定落在 `dist/`。优先级为
+`--out DIR` → 环境变量 `MAAEOV_OUT` → 项目根 `build.local.json` 的 `{"out": "..."}` →
+默认 `<项目根>/dist`。`build.local.json` 已 gitignore（也不进发布包），所以本机直接
+跑脚本就会输出到运行目录 `D:\自动化游戏\MaaEOV`，仓库换机克隆后无需改代码。
 
 ## `legacy/` · 历史一次性脚本（入库，参考勿盲跑）
 

@@ -1,0 +1,13 @@
+# MaaEOV 开发/构建环境依赖（conda 环境 maaeov，Python 3.12）
+#
+# 版本与发布包内嵌的 python\python.exe 对齐：numpy 2.5.2 / MaaFw 5.12.3。
+# maafw 版本必须与 GUI 宿主 runtimes\win-x64\native\MaaAgentServer.dll 同版本，
+# 否则 agent 启动会静默挂起（见 scripts/build_gui_mfa.sh 末尾第 2 条）。
+#
+# 用法：
+#   conda create -n maaeov python=3.12 pip -y
+#   conda run -n maaeov python -m pip install -r requirements-dev.txt
+#
+# 说明：cv2 / Pillow 不是必需项，agent\imaging.py 在缺失时回退到内置 PNG 编码器。
+numpy==2.5.2
+maafw==5.12.3
