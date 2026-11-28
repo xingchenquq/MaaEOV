@@ -85,19 +85,51 @@
             "[JumpBack]_ConfirmReconnect",
             "[JumpBack]_ConfirmMiddle",
             "[JumpBack]_JointBlockadeFromBCR",
+            "[JumpBack]_FinalActionFromBCR",
             "[JumpBack]_NavigateBCR"
         ]
+    },
+
+    // 2026-11-27：联线封锁入口在 BCR 底部「终局行动」二级菜单里（与认知海域两张卡并排）。
+    // 从「主线故事／往期活动」等 BCR 子页返回后，左下并没有「联线封锁」按钮，
+    // 会与 ~BCR 组成死循环（2026-11-27 20:21 实测自旋 1470 轮、25 分钟未退出）。
+    // 与 认知海域.json 的 SoCAtBCR 是同一类缺口，参数直接沿用其实机验证值。
+    "_FinalActionFromBCR": {
+        "focus": {
+            "Node.PipelineNode.Starting": "联线封锁 · 回到底部「终局行动」"
+        },
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    420,
+                    630,
+                    300,
+                    90
+                ],
+                "expected": [
+                    "[终終]局行动",
+                    "[终終]局行動"
+                ],
+                "threshold": 0.8
+            }
+        },
+        "action": "Click",
+        "post_delay": 1500
     },
 
     "_JointBlockadeFromBCR": {
         "recognition": {
             "type": "OCR",
             "param": {
+                // 2026-11-27：原 ROI [152,612,187,108] 只覆盖左下角一小块，实机在「终局行动」页
+                // 识别为空（all:[]）。放宽到"左下整片卡片区"，新 ROI 严格包含旧 ROI，
+                // 旧场景仍能命中；同时也能覆盖系统菜单里的「联线封锁」（实测 box [49,509]）。
                 "roi": [
-                    152,
-                    612,
-                    187,
-                    108
+                    0,
+                    500,
+                    440,
+                    220
                 ],
                 "expected": [
                     "联线封锁"
