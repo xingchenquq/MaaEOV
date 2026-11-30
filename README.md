@@ -157,6 +157,19 @@
   - 静态校验：`python scripts/verify_feature.py`（需 ALL_OK）与 `python scripts/check_graph.py`；
   - 关卡配置一致性：`python scripts/check_levels.py`；
   - 实机冒烟：`python scripts/run_tasks.py --only <任务名>`（需已连接模拟器）。
+- **Pipeline 写法约定**：一律用 **v2 对象写法**，不要写 v1 平铺形式。
+
+  ```jsonc
+  // 正确
+  "识别": { "recognition": { "type": "OCR", "param": { "roi": [0,0,1,1], "expected": ["开始"] } } }
+  "点击": { "action": { "type": "Click", "param": { "target": [100,100,1,1] } } }
+
+  // 禁止（v1）："recognition": "OCR" + 节点级 expected/roi；"action": "Click" + 节点级 target
+  ```
+
+  原因不只是风格：`verify_feature.py` 第 6/7 段用 `isinstance(rec, dict)` 判断，
+  v1 节点会被**静默跳过**（切图存在性、custom 注册都不查）。第 17 段会直接拦截 v1 写法。
+  历史存量可用 `python scripts/legacy/convert_v1_to_v2.py` 批量转换（默认只预览，`--apply` 落地）。
 - **适配新活动**：换期后关卡入口 / 编号变化时，欢迎提 Issue 附上界面截图与关卡 ID，或直接提 PR 修改入口链与关卡配置。
 
 ## 许可证
