@@ -82,7 +82,9 @@
                 "template": "Mission/UrbanPatrol.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -126,7 +128,9 @@
                 "template": "Mission/MutualAid.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 

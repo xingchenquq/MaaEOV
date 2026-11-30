@@ -156,7 +156,9 @@
                 "template": "Homepage/Protocol.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -228,7 +230,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -272,7 +276,9 @@
                 "template": "Protocol/ProtocolWeekly.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -316,7 +322,9 @@
                 "template": "Protocol/ProtocolSpecial.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -360,7 +368,9 @@
                 "expected": "奖励"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 

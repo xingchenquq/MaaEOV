@@ -59,7 +59,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 2000
     },
 
@@ -114,7 +116,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500
     },
 
@@ -136,7 +140,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -181,7 +187,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000,
         "next": [
             "~JointBlockadeNA",
@@ -214,7 +222,9 @@
                 ]
             }
         },
-        "action": "StopTask",
+        "action": {
+            "type": "StopTask"
+        },
         "post_wait_freezes": 1000
     },
 

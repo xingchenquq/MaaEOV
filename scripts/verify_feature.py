@@ -503,6 +503,30 @@ def main() -> int:
         print("  [OK] agent/ 无子目录 .py，当前平铺扫描覆盖完整")
 
     # ------------------------------------------------------------------
+    section("17) Pipeline 写法统一（禁止 v1 平铺 recognition / action）")
+    v1_nodes = []
+    for fn, d in pipelines.items():
+        for name, node in d.items():
+            node = node or {}
+            rec = node.get("recognition")
+            act = node.get("action")
+            if isinstance(rec, str):
+                v1_nodes.append((fn, name, "recognition", rec))
+            if isinstance(act, str):
+                v1_nodes.append((fn, name, "action", act))
+    if v1_nodes:
+        ok = False
+        print(f"  [FAIL] {len(v1_nodes)} 处仍是 v1 字符串写法"
+              f"（第 6/7 段用 isinstance(dict) 判断，这些节点会被静默漏检）")
+        for fn, n, k, v in v1_nodes[:20]:
+            print(f"         {fn} 节点 {n}：{k} = \"{v}\"")
+        print("         统一改为 v2：{\"type\": ..., \"param\": {...}}")
+        print("         批量转换（仅节点级只需 roi 的）："
+              "python scripts/legacy/convert_v1_to_v2.py --apply")
+    else:
+        print("  [OK] 全部节点均为 v2 对象写法（recognition / action 都是 {type, param}）")
+
+    # ------------------------------------------------------------------
     print("\n" + "=" * 60)
     print("汇总")
     print("=" * 60)

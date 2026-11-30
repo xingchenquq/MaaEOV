@@ -93,7 +93,9 @@
             }
         },
         "inverse": true,
-        "action": "StopTask"
+        "action": {
+            "type": "StopTask"
+        }
     },
 
     "_ShortTermCheckInFromEvent": {
@@ -111,7 +113,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -174,7 +178,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000,
         // 2026-11-07：原来是终点（停在签到页），改接统一收尾。
         "next": [

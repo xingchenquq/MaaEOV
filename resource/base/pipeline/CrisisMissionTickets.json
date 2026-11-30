@@ -225,13 +225,17 @@
         "focus": {
             "Node.PipelineNode.Starting": "危机行动 · 跳过扫荡，正在返回主界面"
         },
-        "recognition": "DirectHit",
-        "roi": [
-            0,
-            0,
-            1,
-            1
-        ],
+        "recognition": {
+            "type": "DirectHit",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            }
+        },
         "next": [
             "_HomeButton",
             "~Homepage"
@@ -349,13 +353,17 @@
         "focus": {
             "Node.PipelineNode.Starting": "危机行动 · 正在设置扫荡次数"
         },
-        "recognition": "DirectHit",
-        "roi": [
-            0,
-            0,
-            1,
-            1
-        ],
+        "recognition": {
+            "type": "DirectHit",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            }
+        },
         "action": {
             "type": "Custom",
             "param": {

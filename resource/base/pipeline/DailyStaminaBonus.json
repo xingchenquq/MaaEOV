@@ -93,7 +93,9 @@
             }
         },
         "inverse": true,
-        "action": "StopTask"
+        "action": {
+            "type": "StopTask"
+        }
     },
 
     "_StaminaBonusFromEvent": {
@@ -111,7 +113,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 

@@ -86,7 +86,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.75
@@ -139,7 +141,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -252,7 +256,9 @@
                 "template": "Recruit/ExternalRecruit.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -379,7 +385,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "next": [
             "WaitExternalRecruitResult"
         ]
@@ -398,7 +406,9 @@
                 "template": "Recruit/ExternalRecruitMax.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "next": [
             "ConfirmExternalRecruit"
         ]
@@ -437,7 +447,9 @@
                 "template": "Recruit/Accelerate.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     }
 }

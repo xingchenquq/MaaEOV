@@ -82,7 +82,9 @@
                 "template": "Mission/DailyMission.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -127,7 +129,9 @@
                 "template": "Mission/WeeklyMission.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 

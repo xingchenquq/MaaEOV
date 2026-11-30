@@ -385,7 +385,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 2000,
             "threshold": 0.8
@@ -438,7 +440,9 @@
                 "template": "TheRoom/Ritual.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -539,7 +543,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -585,7 +591,9 @@
                 "template": "TheRoom/Storage.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -1024,7 +1032,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000,
         "next": [
             "RitualUseAllKeys",
@@ -1103,7 +1113,9 @@
 
     // 追加成功（弹窗已关闭）→ 子链正常收尾，弹栈回 Ritual 继续解读下一个残片。
     "RitualUseKeyDone": {
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": []
     },
 
@@ -1200,7 +1212,9 @@
     // → _Confirm → _ConfirmGeneral → _Loading` 才能回来，实测 14 节点 / 20.3 秒且触发一次场景重载。
     "RitualDone": {
         "timeout": 30000,
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": [
             "~TaskExit"
         ]
@@ -1448,7 +1462,9 @@
                 "template": "Utils/ConfirmMiddle.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000,
         "next": [
             "SellAmulet"

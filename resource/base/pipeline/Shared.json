@@ -1316,7 +1316,9 @@
                 "template": "Utils/ConfirmGeneral.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1339,7 +1341,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -1356,7 +1360,9 @@
                 "template": "Utils/CancelGeneral.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1378,7 +1384,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1400,7 +1408,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1422,7 +1432,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1444,7 +1456,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1464,7 +1478,9 @@
                 "template": "Utils/CloseWindows.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.5
@@ -1484,7 +1500,9 @@
                 "template": "Utils/CloseWindow1.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1504,7 +1522,9 @@
                 "template": "Utils/CloseWindow2.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1525,7 +1545,9 @@
                 "template": "Utils/ConfirmMiddle.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1545,7 +1567,9 @@
                 "template": "Utils/SkipButton.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1566,7 +1590,9 @@
                 "template": "Utils/HomeButton.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1586,7 +1612,9 @@
                 "template": "Utils/BackButton.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -1606,7 +1634,9 @@
                 "template": "StartUp/Login.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 2000,
             "threshold": 0.8
@@ -1628,7 +1658,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 2000,
             "threshold": 0.8
@@ -1692,7 +1724,9 @@
 
     // 真正的停止出口（无留痕，供 `_StopTask` 收尾；不要在业务节点直接引用）
     "_HaltTask": {
-        "action": "StopTask"
+        "action": {
+            "type": "StopTask"
+        }
     },
 
     "_False": {
@@ -1705,7 +1739,9 @@
     // 「no valid/enabled node in next」→ invalid node id → 任务被误判失败。
     "_Done": {
         "timeout": 30000,
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": [
             "~TaskExit"
         ]
@@ -1722,7 +1758,9 @@
     //   30s 只够跑一轮，中途超时会把本该成功的任务判成败。
     "~TaskExit": {
         "timeout": 60000,
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": [
             "~Homepage",
             "[JumpBack]_NavigateHomepage"
@@ -1755,7 +1793,9 @@
     },
 
     "~TaskExitStop": {
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": [
             "~HomepageThenHalt",
             "[JumpBack]_NavigateHomepage",
@@ -1883,7 +1923,9 @@
                 "template": "Utils/ConfirmMiddle.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 500,
             "threshold": 0.8
@@ -2007,7 +2049,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.75
@@ -2229,7 +2273,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2247,7 +2293,9 @@
                 "template": "TheRoom/ExitTheRoom.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2396,7 +2444,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -2451,7 +2501,9 @@
                 "template": "BCR/Prepared.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2498,7 +2550,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2545,7 +2599,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2593,7 +2649,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2611,7 +2669,9 @@
                 "template": "BCR/Prepared.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2666,7 +2726,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2685,7 +2747,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2703,7 +2767,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2721,7 +2787,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2805,7 +2873,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2854,7 +2924,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2902,7 +2974,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2950,7 +3024,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -2998,7 +3074,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3041,7 +3119,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3091,7 +3171,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3140,7 +3222,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3183,7 +3267,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3233,7 +3319,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3282,7 +3370,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3325,7 +3415,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3376,7 +3468,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3426,7 +3520,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3472,7 +3568,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3490,7 +3588,9 @@
                 "template": "BCR/特别行动.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3536,7 +3636,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3585,7 +3687,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3633,7 +3737,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3681,7 +3787,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3729,7 +3837,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3777,7 +3887,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3825,7 +3937,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3873,7 +3987,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3921,7 +4037,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -3969,7 +4087,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4017,7 +4137,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4065,7 +4187,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4114,7 +4238,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4183,7 +4309,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4250,7 +4378,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4299,7 +4429,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4347,7 +4479,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4395,7 +4529,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4443,7 +4579,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4490,7 +4628,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4540,7 +4680,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000
     },
 
@@ -4638,7 +4780,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 2000
     },
 
@@ -4698,7 +4842,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 2000
     },
 
@@ -4769,7 +4915,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -4816,7 +4964,9 @@
                 "template": "Homepage/SystemButton.png"
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -4867,7 +5017,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1000,
             "threshold": 0.8
@@ -4901,7 +5053,9 @@
                 ]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": 1000,
         "next": [
             "CloseUseStaminaItem"
@@ -4957,7 +5111,9 @@
                 "expected": ["快速完成"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1200,
             "threshold": 0.85
@@ -5045,7 +5201,9 @@
             }
         },
         "timeout": 70000,
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1500,
             "threshold": 0.85
@@ -5086,7 +5244,9 @@
                 "expected": ["确定", "确认退出"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1200,
             "threshold": 0.85
@@ -5108,7 +5268,9 @@
                 "threshold": 0.85
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1200,
             "threshold": 0.85
@@ -5180,7 +5342,9 @@
                 "threshold": 0.85
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_wait_freezes": {
             "time": 1200,
             "threshold": 0.85
@@ -5189,25 +5353,33 @@
     },
 
     "无往日行动调令结束": {
-        "recognition": "DirectHit",
-        "roi": [
-            0,
-            0,
-            1,
-            1
-        ],
+        "recognition": {
+            "type": "DirectHit",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            }
+        },
         "next": []
     },
 
     "设置往期活动战斗次数": {
         "timeout": 80000,
-        "recognition": "DirectHit",
-        "roi": [
-            0,
-            0,
-            1,
-            1
-        ],
+        "recognition": {
+            "type": "DirectHit",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1,
+                    1
+                ]
+            }
+        },
         "action": {
             "type": "Custom",
             "param": {

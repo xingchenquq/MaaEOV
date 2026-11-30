@@ -69,7 +69,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 0／检测当前流程位置"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "post_delay": 300,
         "next": [
             "_SoCAbandonDive",
@@ -122,7 +124,9 @@
                 "custom_recognition": "SoCTicketFreeGate"
             }
         },
-        "action": "DoNothing",
+        "action": {
+            "type": "DoNothing"
+        },
         "post_delay": 300,
         "next": [
             "SoCDeepDiveFree",
@@ -160,7 +164,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500,
         "next": ["_SoCAbandonConfirm"]
     },
@@ -243,7 +249,9 @@
                 "threshold": 0.7
             }
         },
-        "action": "DoNothing",
+        "action": {
+            "type": "DoNothing"
+        },
         "post_delay": 300,
         "next": ["_SoCAbandonDive"]
     },
@@ -262,7 +270,9 @@
                 "custom_recognition": "SoCBattleFailGiveUp"
             }
         },
-        "action": "DoNothing",
+        "action": {
+            "type": "DoNothing"
+        },
         "next": ["_SoCReturnHome"]
     },
 
@@ -408,7 +418,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 0／未识别中途状态 → 从 BCR 开始"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "next": [
             "SoCAtBCR",
             "[JumpBack]_ServerMaintenance",
@@ -438,7 +450,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500,
         "next": [
             "SoCEntryCognition",
@@ -467,7 +481,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 2500,
         "next": [
             "_SoCNoticeClose",
@@ -553,7 +569,9 @@
                 "expected": ["[梦夢][渊淵][层層]"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 800,
         "next": [
             "_SoCAbandonDive",
@@ -584,7 +602,9 @@
                 "expected": ["开始下[潜潛]"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1000,
         "next": [
             "SoCResume",
@@ -615,7 +635,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1000,
         "next": [
             "SoCInspirationNode",
@@ -650,7 +672,9 @@
                 "expected": ["深[潜潛]指引"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1000,
         "next": [
             "SoCTeamEnter",
@@ -673,7 +697,9 @@
                 "expected": ["自由探索", "自由", "探索"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1000,
         "next": [
             "SoCTeamEnter",
@@ -694,7 +720,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 4／下潜方式保底 → 点深潜指引 [351,581]"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "action": {
             "type": "Click",
             "param": {
@@ -725,7 +753,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500,
         "next": [
             "SoCInspirationNode",
@@ -752,7 +782,9 @@
                 "expected": ["[灵靈]感[节節][点點]"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1200,
         "next": [
             "SoCGBLoop",
@@ -775,7 +807,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 5b／灵感节点保底 → 点 [351,581] 进战斗节点"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "action": {
             "type": "Click",
             "param": {
@@ -854,7 +888,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 7／全局 Buff：选可激活卡"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         // ⚠️ custom_action 必须嵌在 action.param 内（JAction{type,param} → JCustomAction）。
         //   2026-10-31 修复：原写法把 custom_action 写在 action 顶层，C++ 侧 param 为空、
         //   该自定义动作从未被执行（agent 日志无 gb_pick 记录可证），表现为「一张卡都不选」
@@ -883,7 +919,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 7／全局 Buff：左滑查看更多"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "action": {
             "type": "Swipe",
             "param": {
@@ -915,7 +953,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500,
         "next": [
             "SoCInBattleBuff",
@@ -1064,7 +1104,9 @@
             "Node.PipelineNode.Starting": "步骤 8b／局内 Buff → 点左卡 第2下 [472,344]"
         },
         "reco_timeout": 60000,
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "action": {
             "type": "Click",
             "param": {
@@ -1091,7 +1133,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1500,
         "next": [
             "SoCStartBattle",
@@ -1119,7 +1163,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1000,
         "reco_timeout": 600000,
         "next": [
@@ -1147,7 +1193,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 10／自动战斗中（轮询等待结算 + 关闭奖励）"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "action": {
             "type": "Custom",
             "param": {
@@ -1219,7 +1267,9 @@
                 "threshold": 0.8
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         // 结算→过场动画较长，1.0s 常常还在转场中就被下游重新扫描（实测导致 SoCNodeLoop 全 miss）
         "post_delay": 1800,
         "next": [
@@ -1242,7 +1292,9 @@
         "focus": {
             "Node.PipelineNode.Starting": "步骤 11b／继续后：检测战斗节点 or 全局 Buff"
         },
-        "recognition": "DirectHit",
+        "recognition": {
+            "type": "DirectHit"
+        },
         "post_delay": 300,
         "next": [
             "SoCState_GB1",
@@ -1270,7 +1322,9 @@
                 "expected": ["[领領]取", "[确確][认認]"]
             }
         },
-        "action": "Click",
+        "action": {
+            "type": "Click"
+        },
         "post_delay": 1200,
         "next": [
             "SoCAtBCR",
@@ -1348,6 +1402,8 @@
         "focus": {
             "Node.PipelineNode.Starting": "认知海域 · 任务结束"
         },
-        "recognition": "DirectHit"
+        "recognition": {
+            "type": "DirectHit"
+        }
     }
 }
