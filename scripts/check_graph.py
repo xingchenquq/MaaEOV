@@ -9,6 +9,8 @@
 3. `check_termination`（warn）—— 从 `interface.json` 的 `task[].entry` 出发，
    找出"无法到达任何终止节点（`next` 为空/缺失）"的节点。`[JumpBack]` 的弹栈
    语义会干扰建模（弹栈后沿用栈顶节点的 next），因此该项**永不阻塞**。
+   其中「从任务入口均不可达」的节点会按 `ORPHAN_OK` 豁免——换期后旧链留在文件里
+   备用属既定策略，但必须逐条写明理由；未登记的新孤儿照常 warn。
 
 退出码：
 * 0 = 全绿（或有 warn 但未加 `--strict`）
@@ -37,6 +39,18 @@ import pj  # noqa: E402
 
 PIPELINE_DIR = os.path.join(ROOT, "resource", "base", "pipeline")
 INTERFACE = os.path.join(ROOT, "interface.json")
+
+# 有意保留、当前无入口的节点（换期后旧链留在文件里备用，见各 pipeline 文件头注释）。
+# 只豁免「不可达」这一项：悬空引用、陷阱自环、无法到达终止节点仍照常报。
+# 新增条目必须写明理由——这是"我知道它不可达"的声明，不是消音器。
+ORPHAN_OK = {
+    "主线无卡片": "v2.1.5 换期：旧主线兜底（胜负一线），链已迁出入口",
+    "复刻无卡片": "v2.1.5 换期：复刻未开放兜底，复刻任务改用 ReplicaEvent 占位",
+    "进入复刻活动": "复刻任务走占位（ReplicaEvent），旧链留下期复刻接入",
+    "进入胜负一线": "上期主线（胜负一线）已结束，节点保留备用",
+    "选择升腾关卡": "上期复刻（升腾仪式）已结束，节点保留备用",
+    "选择复刻活动升腾": "上期复刻（升腾）入口，节点保留备用",
+}
 
 
 # ----------------------------------------------------------------------
@@ -239,6 +253,11 @@ def main(argv=None) -> int:
         ov_starts = load_override_starts(nodes)
         unreachable, cannot_end = check_termination(nodes, entries, ov_starts)
         print(f"  起点：任务入口 {len(entries)} 个 + override 注入点 {len(ov_starts)} 个")
+        kept = [n for n in unreachable if n in ORPHAN_OK]
+        unreachable = [n for n in unreachable if n not in ORPHAN_OK]
+        if kept:
+            print(f"  已声明保留（旧链备用，不计 warn）：{len(kept)} 个 "
+                  f"-> {', '.join(sorted(kept))}")
         if unreachable:
             warns += 1
             print(f"\n[WARN] 从 {len(entries)} 个任务入口均不可达的节点 {len(unreachable)} 个：")
