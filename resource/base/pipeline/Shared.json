@@ -1804,8 +1804,12 @@
     },
 
     // Wrappers ========================================
+    // 通用确认弹窗包装。超时原为 930000ms（15.5 分钟），与同类 `_Cancel` 的 30s 严重不一致，
+    // 属笔误/复制遗留：2026-12-10 12:34 阈限禁区在「是否离开事务所？」上点击未生效后，
+    // 本节点空转 331s 才被上层打断，期间重试 600 次模板 + 300 次 OCR，并把整条任务队列拖崩。
+    // 降为 120s：确认弹窗 2 分钟还等不到按钮必属异常，早点失败交回 `_NavigateHomepage` 重扫。
     "_Confirm": {
-        "timeout": 930000,
+        "timeout": 120000,
         "next": [
             "_ConfirmGeneral",
             "_ConfirmMiddle",
@@ -2075,9 +2079,25 @@
             }
         },
         "next": [
-            "_Confirm"
+            "_ConfirmExitTheRoomConfirm"
         ],
         "post_wait_freezes": 1000
+    },
+
+    // 事务所退房确认的**有界**等待（2026-12-10 修正）
+    // 事故链：12:34:19 命中「是否离开事务所？」→ 12:34:20 点掉确认按钮 → 弹窗淡出。
+    //   `_NavigateHomepage` 的 JumpBack 在淡出帧又 OCR 到「离开」，重进本链；
+    //   此时按钮模板已不可见，全局 `_Confirm` 只能空等，最终 need_to_stop 触发队列重启。
+    // 修法：不再复用全局 `_Confirm`（930s，面向上百处调用），改用 30s 小包装。
+    //   等不到按钮就失败弹栈回 `_NavigateHomepage`：弹窗已消失则继续回主页；
+    //   弹窗仍在则上层会再次命中「离开」并**重新点一次**，天然自带重试。
+    "_ConfirmExitTheRoomConfirm": {
+        "timeout": 30000,
+        "next": [
+            "_ConfirmGeneral",
+            "_ConfirmMiddle",
+            "_ConfirmSweepResult"
+        ]
     },
 
     // Close Sea of Cognition Reward Popup
