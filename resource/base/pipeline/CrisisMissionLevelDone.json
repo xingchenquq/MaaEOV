@@ -7,7 +7,7 @@
     //       `_NavigateS303 → ~S303 → SelectLevel → _NavigateS303 → …` 循环 200+ 节点超时。
     //       这里为每个关卡建一个「到站即接力」副本：识别条件与 `~Sxxx` 完全一致，
     //       但命中后直接 next 到 CrisisMissionTicketsFromLevel，不再弹回重扫。
-    // 本文件节点数 = 18
+    // 本文件节点数 = 19
     // 依赖：CrisisMissionTickets.json 的 CrisisMissionTicketsFromLevel
     // ============================================================
 
@@ -24,6 +24,29 @@
                 ],
                 "expected": [
                     "活动"
+                ]
+            }
+        },
+        "next": [
+            "CrisisMissionTicketsFromLevel"
+        ]
+    },
+
+    // 2026-12-25：危机行动·常驻行动新增限时关卡 S223「决战新城区」
+    // 详情页标题实机 OCR =「[活动]决战新城区」（0.995），ROI 与其余 S 系列一致，expected 取子串。
+    "~S223_GoLevel": {
+        "timeout": 30000,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    821,
+                    70,
+                    240,
+                    115
+                ],
+                "expected": [
+                    "决战新城区"
                 ]
             }
         },

@@ -4113,6 +4113,59 @@
         "post_wait_freezes": 1000
     },
 
+    // 2026-12-25 实机补：危机行动·常驻行动新增限时关卡 S223「决战新城区」
+    // 列表置顶（S223 [活动]决战新城区，在 S001 之上）；详情页标题 OCR 为「[活动]决战新城区」，
+    // 列表编号 OCR 为「S223★」（expected 用子串 S223 即可命中），故按常规 S 系列接入。
+    // 置顶 → 滚回顶部用 _CrisisMissionHead（与 S001~S003 同；勿用 Tail，会滚到底部找不到）。
+    "_NavigateS223": {
+        "timeout": 30000,
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    821,
+                    70,
+                    240,
+                    115
+                ],
+                "expected": [
+                    "决战新城区"
+                ]
+            }
+        },
+        "inverse": true,
+        "next": [
+            "~S223_GoLevel",
+            "[JumpBack]_ServerMaintenance",
+            "[JumpBack]_ConfirmReconnect",
+            "[JumpBack]_ConfirmMiddle",
+            "[JumpBack]_LevelUp",
+            "[JumpBack]_S223FromOngoingMission",
+            "[JumpBack]_CrisisMissionHead",
+            "[JumpBack]_NavigateOngoingMission"
+        ]},
+
+    "_S223FromOngoingMission": {
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    78,
+                    89,
+                    91,
+                    587
+                ],
+                "expected": [
+                    "S223"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": 1000
+    },
+
     "_NavigateS301": {
         "timeout": 30000,
         "recognition": {

@@ -1,10 +1,10 @@
 {
   "name": "MaaEOV",
   "interface_version": 2,
-  "version": "v2.1.7",
+  "version": "v2.1.8",
   "url": "https://github.com/xingchenquq/MaaEOV",
   "github": "https://github.com/xingchenquq/MaaEOV",
-  "custom_title": "MaaEOV v2.1.7 | 异象回声小助手",
+  "custom_title": "MaaEOV v2.1.8 | 异象回声小助手",
   "message": "异象回声小助手",
   "welcome": [
     {
@@ -940,6 +940,17 @@
               ]
             }
           }
+        },
+        {
+          "name": "决战新城区 S223（心锚）",
+          "label": "决战新城区 S223",
+          "pipeline_override": {
+            "FarmSelectLevel": {
+              "next": [
+                "_NavigateS223"
+              ]
+            }
+          }
         }
       ],
       "default_case": "资源筹备-公平交易（行动资金）"
@@ -1178,6 +1189,18 @@
             "CrisisMissionTicketsSelectLevel": {
               "next": [
                 "_NavigateEventLevel",
+                "CrisisMissionTicketsFromLevel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "决战新城区 S223（心锚）",
+          "label": "决战新城区 S223",
+          "pipeline_override": {
+            "CrisisMissionTicketsSelectLevel": {
+              "next": [
+                "_NavigateS223",
                 "CrisisMissionTicketsFromLevel"
               ]
             }
