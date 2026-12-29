@@ -1,10 +1,10 @@
 {
   "name": "MaaEOV",
   "interface_version": 2,
-  "version": "v2.1.8",
+  "version": "v2.1.9",
   "url": "https://github.com/xingchenquq/MaaEOV",
   "github": "https://github.com/xingchenquq/MaaEOV",
-  "custom_title": "MaaEOV v2.1.8 | 异象回声小助手",
+  "custom_title": "MaaEOV v2.1.9 | 异象回声小助手",
   "message": "异象回声小助手",
   "welcome": [
     {
@@ -948,6 +948,27 @@
             "FarmSelectLevel": {
               "next": [
                 "_NavigateS223"
+              ]
+            },
+            "~S223_GoLevel": {
+              "next": [
+                "点击快速完成"
+              ]
+            },
+            "点击确定": {
+              "next": [
+                "退出关卡详情页",
+                "_FarmStop"
+              ]
+            },
+            "退出关卡详情页": {
+              "next": [
+                "_FarmStop"
+              ]
+            },
+            "_Done": {
+              "next": [
+                "_FarmStop"
               ]
             }
           }
