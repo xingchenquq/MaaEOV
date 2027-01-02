@@ -308,6 +308,14 @@ class _AnalyzeArg:
         self.image = image
 
 
+def _bright_ticket_img(level=230):
+    """券数 ROI 亮着的假截图（正常选层界面）；np.zeros 全黑会被压暗防护判为弹窗。"""
+    img = np.zeros((720, 1280, 3), dtype=np.uint8)
+    x, y, w, h = soc_actions.SoCTicketLow.TICKET_ROI
+    img[y:y + h, x:x + w] = level
+    return img
+
+
 class TestTicketLow(unittest.TestCase):
     def test_read_score_parses_fraction(self):
         r = soc_actions.SoCTicketLow._read_score(_ScoreCtx("意识碎片 700/1000"), None)
@@ -322,7 +330,7 @@ class TestTicketLow(unittest.TestCase):
         self.assertIsNone(soc_actions.SoCTicketLow._read_score(_ScoreCtx("意识碎片"), None))
 
     def _analyze(self, tickets_text, score):
-        img = np.zeros((720, 1280, 3), dtype=np.uint8)
+        img = _bright_ticket_img()
         with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
                                staticmethod(lambda ctx, im, roi, threshold=0.3:
                                             [((0, 0, 10, 10), tickets_text)])), \
@@ -377,7 +385,7 @@ class TestTicketLow(unittest.TestCase):
 
     def test_min_tickets_param_overrides_threshold(self):
         """pipeline recognition.param 可传 min_tickets 覆盖阈值（实机测试券 1 张时传 1）。"""
-        img = np.zeros((720, 1280, 3), dtype=np.uint8)
+        img = _bright_ticket_img()
         arg = _AnalyzeArg(img)
         arg.custom_recognition_param = '{"min_tickets": 1}'
         with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
@@ -391,7 +399,7 @@ class TestTicketLow(unittest.TestCase):
     def test_min_tickets_param_bad_json_falls_back(self):
         """param 解析失败 → 默认阈值 2；券 1 补不满 → 状态机接管（放行免费轮）。"""
         soc_actions._FREE_ROUND.update(picked=False, at=0.0)
-        img = np.zeros((720, 1280, 3), dtype=np.uint8)
+        img = _bright_ticket_img()
         arg = _AnalyzeArg(img)
         arg.custom_recognition_param = "not-json"
         with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
@@ -407,11 +415,43 @@ class TestTicketParse(unittest.TestCase):
     """券数 OCR 文本解析（用户 v2.0.0 反馈 §9：'8 1' 被拼成 81 → 误判券够 → 烧券）。"""
 
     def _parse(self, text):
-        img = np.zeros((720, 1280, 3), dtype=np.uint8)
+        img = _bright_ticket_img()
         with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
                                staticmethod(lambda ctx, im, roi, threshold=0.3:
                                             [((0, 0, 10, 10), text)])):
             return soc_actions.SoCTicketLow._read_tickets(_ScoreCtx(""), img)
+
+    def test_dimmed_roi_voids_reading(self):
+        """2027-01-02 实机：下潜方式弹窗压暗背景，券数「10」ROI 最亮仅 ~77、OCR 读成「0」。
+        压暗态读数不可信 → 直接作废（不 OCR、不判定），避免误判「券不足」提前收工。"""
+        img = _bright_ticket_img(77)
+        called = []
+        with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
+                               staticmethod(lambda *a, **k: called.append(1))):
+            n, text = soc_actions.SoCTicketLow._read_tickets(_ScoreCtx(""), img)
+        self.assertIsNone(n)
+        self.assertIsNone(text)
+        self.assertEqual(called, [], "压暗 ROI 不该再花 OCR")
+
+    def test_dimmed_popup_does_not_finish_task(self):
+        """压暗弹窗上读成 0 时 NoFree 必须 miss（不收尾）；实际券是 10，任务应照常继续。"""
+        img = _bright_ticket_img(70)
+        with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
+                               staticmethod(lambda *a, **k:
+                                            [((0, 0, 10, 10), "0")])):
+            res = soc_actions.SoCTicketLowNoFree().analyze(_ScoreCtx(""), _AnalyzeArg(img))
+        self.assertIsNone(res, "弹窗压暗时的 0 读数不该判券不足收工")
+
+    def test_dimmed_popup_does_not_touch_free_round(self):
+        """同一压暗读数也不该触发自由探索状态机（避免误设占位）。"""
+        soc_actions._FREE_ROUND.update(picked=False, at=0.0)
+        img = _bright_ticket_img(70)
+        with mock.patch.object(soc_actions.SoCGBPickAvailable, "_ocr_blocks",
+                               staticmethod(lambda *a, **k:
+                                            [((0, 0, 10, 10), "0")])):
+            res = soc_actions.SoCTicketLow().analyze(_ScoreCtx(""), _AnalyzeArg(img))
+        self.assertIsNone(res)
+        self.assertEqual(soc_actions._FREE_ROUND["at"], 0.0)
 
     def test_plain_digit(self):
         self.assertEqual(self._parse("1")[0], 1)

@@ -253,10 +253,21 @@ class SoCTicketLow(CustomRecognition):
     券数的显示：选层界面**右上角**「券图标 + 数字」（约 1280×720 的 (1114, 36)）。
     只有选层界面才有这个数字，所以本节点只挂在进选层之后的位置，不在 Resume 首位——
     否则在其它界面（主界面右上角是资源数）可能误读成 1 而提前收工。
+
+    ⚠️ 2027-01-02 事故（换期后每轮必现：选层读 10 → 点开始下潜 → 再读变 0 → 直接收工）：
+      点「开始下潜」后弹出的「下潜方式二选一」（深潜指引 / 自由探索）会把背景整体压暗，
+      右上角券数「10」实测亮度从 ~200+ 掉到 ~77，OCR 只读得出「0」→ 误判「券不足且补不满」。
+      两道防线：
+        1) `TICKET_DIM_MAX`：券数 ROI 最亮像素明显偏暗 → 判为弹窗压暗，读数作废不判定；
+        2) 管线 `SoCChoicePopup`：SoCResume.next 里排在券数节点之前，先认弹窗（大字亮且稳）
+           → 直接分流到 SoCDeepDive / SoCDeepDiveFree，压根不在弹窗上做券数判定。
     """
 
     # 券图标 + 数字只在右上角这么一小块（实测原图约 (1175,28)-(1225,52)，数字高仅 ~18px）
     TICKET_ROI = (1168, 20, 76, 40)
+    # 券数 ROI 最亮像素下限（0~255，通道均值）。弹窗压暗时实测 67~77，正常界面为亮色（~200+），
+    # 取 120 留足两侧余量：低于它一律判「被弹窗压暗/遮挡」→ 读数不可信，不判定。
+    TICKET_DIM_MAX = 120
     MIN_TICKETS = 2
     # 本期入场券上限（实测一期 10 张）。读到比这更大的数说明 ROI 框到了相邻资源，
     # 整条作废（实机 2026-11-11 读到过 20290 / 81）。
@@ -354,6 +365,18 @@ class SoCTicketLow(CustomRecognition):
             crop = np.asarray(img)[y:y + h, x:x + w]
             if crop.size == 0:
                 mfa_warn(_MODULE, "ticket_low", f"券数区域越界 roi={roi}")
+                return None, None
+            # 压暗/被弹窗遮挡防护（2027-01-02）：模态弹窗把背景压暗后 OCR 会把「10」读成「0」。
+            # ROI 内最亮像素明显偏低 → 说明当前不是亮着的选层界面 → 整条读数作废。
+            try:
+                gray = crop[..., :3].mean(axis=-1) if crop.ndim == 3 else crop
+                peak = float(gray.max())
+            except Exception:
+                peak = 255.0
+            if peak < cls.TICKET_DIM_MAX:
+                mfa_warn(_MODULE, "ticket_low",
+                         f"券数区域过暗（最亮 {peak:.0f} < {cls.TICKET_DIM_MAX}，"
+                         f"疑似被弹窗压暗）→ 读数不可信，不判定")
                 return None, None
             big = np.repeat(np.repeat(crop, cls.ZOOM, axis=0), cls.ZOOM, axis=1)
             zoom_roi = (0, 0, big.shape[1], big.shape[0])

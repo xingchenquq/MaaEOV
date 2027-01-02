@@ -85,6 +85,10 @@
             "SoCInspirationNodeOCR",
             "SoCState_GB1",
             "SoCState_GB0",
+            // ⚠️ 2027-01-02：弹窗路由必须排在券数判定之前——
+            //   点「开始下潜」后弹出的下潜方式二选一会压暗背景，券数「10」被 OCR 读成「0」
+            //   → 旧顺序下 _SoCTicketLowNoFree 直接命中收工（12-21 换期后每轮必现）。
+            "SoCChoicePopup",
             "_SoCTicketLowNoFree",
             "_SoCTicketLow",
             "SoCStartDive",
@@ -98,6 +102,40 @@
             "[JumpBack]_ConfirmMiddle",
             "[JumpBack]_LevelUp",
             "[JumpBack]_NavigateBCR"
+        ]
+    },
+
+    // ---------- 下潜方式二选一弹窗路由（2027-01-02 新增，防背景压暗时误判券数） ----------
+    // 现象（12-21 换期后每轮稳定复现）：选层界面读券=10 → 点「开始下潜」→ 弹出
+    //   「深潜指引 / 自由探索」二选一后背景被压暗，右上角券数「10」被 OCR 读成「0」
+    //   → _SoCTicketLowNoFree 误判「券不足且补不满」→ 提前收尾返回主界面。
+    // 本节点排在 SoCResume.next 的券数节点之前：先认弹窗上的大字（亮、稳），命中就
+    //   直接分流到 SoCDeepDive / SoCDeepDiveFree，不再在弹窗界面做券数判定（也不让
+    //   压暗的「开始下潜」按钮抢命中）。选层界面没有「深潜指引 / 自由探索」文案 → 不会误命中。
+    "SoCChoicePopup": {
+        "timeout": 30000,
+        "focus": {
+            "Node.PipelineNode.Starting": "步骤 3b／下潜方式二选一 → 选深潜指引 / 自由探索"
+        },
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [0, 0, 1280, 720],
+                "expected": ["深[潜潛]指引", "自由探索"],
+                "threshold": 0.6
+            }
+        },
+        "action": {
+            "type": "DoNothing"
+        },
+        "post_delay": 300,
+        "next": [
+            "SoCDeepDive",
+            "SoCDeepDiveFree",
+            "[JumpBack]_ServerMaintenance",
+            "[JumpBack]_ConfirmReconnect",
+            "[JumpBack]_ConfirmMiddle",
+            "[JumpBack]_LevelUp"
         ]
     },
 
